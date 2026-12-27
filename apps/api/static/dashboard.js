@@ -1,5 +1,14 @@
 (function () {
   const chartRegistry = [];
+  const styles = getComputedStyle(document.body);
+  const theme = (name) => styles.getPropertyValue("--" + name).trim();
+  const colors = {
+    gold: theme("chart-gold"),
+    ink: theme("chart-ink"),
+    line: theme("chart-line"),
+    muted: theme("dashboard-muted"),
+    grid: theme("dashboard-line"),
+  };
   let geoChartLoadedPromise = null;
   const FETCH_TIMEOUT_MS = 12000;
 
@@ -317,7 +326,8 @@
 
   function formatShortDayLabel(value) {
     if (!value) return "-";
-    const parsed = new Date(`${value}T00:00:00`);
+    const isoDay = String(value).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+    const parsed = new Date(`${isoDay}T00:00:00`);
     if (Number.isNaN(parsed.getTime())) {
       return String(value).slice(5);
     }
@@ -369,7 +379,7 @@
 
     const totals = analytics.totals || {};
     [
-      { label: "Active users", value: String(totals.users || 0) },
+      { label: "Total users", value: String(totals.users || 0) },
       { label: "Sessions", value: String(totals.sessions || 0) },
       { label: "Views", value: String(totals.page_views || 0) },
       { label: "Engaged", value: String(totals.engaged_sessions || 0) },
@@ -442,10 +452,10 @@
       const chart = new window.google.visualization.GeoChart(chartRoot);
       chart.draw(dataTable, {
         backgroundColor: "transparent",
-        datalessRegionColor: "#e6eef8",
-        defaultColor: "#cfe0ff",
+        datalessRegionColor: theme("chart-land"),
+        defaultColor: theme("chart-low"),
         colorAxis: {
-          colors: ["#9fd7ff", "#2b70ff"],
+          colors: [theme("chart-low"), colors.ink],
         },
         legend: "none",
       });
@@ -539,62 +549,50 @@
     }
   }
 
-  function chartPalette(count) {
-    const base = [
-      "#58d4c7",
-      "#ffd166",
-      "#7aa2ff",
-      "#ff8a80",
-      "#9bdb7c",
-      "#d8a8ff",
-      "#7de2d1",
-      "#ffb86b",
-    ];
-    return Array.from({ length: count }, function (_, index) {
-      return base[index % base.length];
-    });
-  }
-
-  function chartLabels(items) {
-    return (items || []).map(function (item) {
-      return humanizeLabel(item.label || "unknown");
-    });
-  }
-
-  function chartValues(items) {
-    return (items || []).map(function (item) {
-      return Number(item.value) || 0;
-    });
+  function prepareChart(canvasId, items) {
+    const canvas = $(canvasId);
+    if (!canvas) return null;
+    const labels = items.map((item) => humanizeLabel(item.label || "unknown"));
+    const values = items.map((item) => Number(item.value) || 0);
+    const summary = labels.map((label, index) => label + ": " + values[index]).join(" / ");
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", summary);
+    if (typeof Chart === "undefined") {
+      canvas.parentElement.classList.add("has-summary");
+      canvas.replaceWith(createElement("p", "chart-summary", summary));
+      return null;
+    }
+    return { canvas, labels, values };
   }
 
   function createDonutChart(canvasId, items) {
-    const canvas = $(canvasId);
-    if (!canvas || typeof Chart === "undefined") return;
-    const labels = chartLabels(items);
-    const values = chartValues(items);
+    const chart = prepareChart(canvasId, items);
+    if (!chart) return;
+    const { canvas, labels, values } = chart;
     chartRegistry.push(
       new Chart(canvas, {
         type: "doughnut",
         data: {
-          labels: labels,
+          labels: labels.map((label, index) => label + " (" + values[index] + ")"),
           datasets: [
             {
               data: values,
-              backgroundColor: chartPalette(values.length),
-              borderColor: "rgba(8, 17, 31, 0.9)",
+              backgroundColor: [colors.ink, colors.gold],
+              borderColor: theme("dashboard-panel"),
               borderWidth: 2,
               hoverOffset: 6,
             },
           ],
         },
         options: {
+          animation: false,
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
             legend: {
               position: "bottom",
               labels: {
-                color: "#c8d6ea",
+                color: colors.muted,
                 boxWidth: 12,
                 padding: 18,
               },
@@ -606,10 +604,9 @@
   }
 
   function createBarChart(canvasId, items, color) {
-    const canvas = $(canvasId);
-    if (!canvas || typeof Chart === "undefined") return;
-    const labels = chartLabels(items);
-    const values = chartValues(items);
+    const chart = prepareChart(canvasId, items);
+    if (!chart) return;
+    const { canvas, labels, values } = chart;
     chartRegistry.push(
       new Chart(canvas, {
         type: "bar",
@@ -618,13 +615,14 @@
           datasets: [
             {
               data: values,
-              backgroundColor: color || "#58d4c7",
+              backgroundColor: color,
               borderRadius: 10,
               maxBarThickness: 34,
             },
           ],
         },
         options: {
+          animation: false,
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
@@ -632,17 +630,17 @@
           },
           scales: {
             x: {
-              ticks: { color: "#9fb2cb" },
+              ticks: { color: colors.muted },
               grid: { display: false },
             },
             y: {
               beginAtZero: true,
               ticks: {
-                color: "#9fb2cb",
+                color: colors.muted,
                 precision: 0,
               },
               grid: {
-                color: "rgba(159, 178, 203, 0.12)",
+                color: colors.grid,
               },
             },
           },
@@ -652,10 +650,9 @@
   }
 
   function createLineChart(canvasId, items, color) {
-    const canvas = $(canvasId);
-    if (!canvas || typeof Chart === "undefined") return;
-    const labels = chartLabels(items);
-    const values = chartValues(items);
+    const chart = prepareChart(canvasId, items);
+    if (!chart) return;
+    const { canvas, labels, values } = chart;
     chartRegistry.push(
       new Chart(canvas, {
         type: "line",
@@ -664,8 +661,8 @@
           datasets: [
             {
               data: values,
-              borderColor: color || "#2b70ff",
-              backgroundColor: "rgba(43, 112, 255, 0.12)",
+              borderColor: color,
+              backgroundColor: theme("chart-area"),
               tension: 0.3,
               fill: true,
               pointRadius: 3,
@@ -674,6 +671,7 @@
           ],
         },
         options: {
+          animation: false,
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
@@ -681,17 +679,17 @@
           },
           scales: {
             x: {
-              ticks: { color: "#9fb2cb" },
+              ticks: { color: colors.muted },
               grid: { display: false },
             },
             y: {
               beginAtZero: true,
               ticks: {
-                color: "#9fb2cb",
+                color: colors.muted,
                 precision: 0,
               },
               grid: {
-                color: "rgba(159, 178, 203, 0.12)",
+                color: colors.grid,
               },
             },
           },
@@ -849,13 +847,13 @@
 
     renderGaMetricStrip($("gaTopMetrics"), analytics);
     renderGaCountriesTable($("gaCountriesTable"), analytics);
-    await renderGaCountriesMap($("gaCountriesMap"), analytics);
+    void renderGaCountriesMap($("gaCountriesMap"), analytics);
     const gaCountriesPeriod = $("gaCountriesPeriod");
     if (gaCountriesPeriod) {
       gaCountriesPeriod.textContent =
         analytics && analytics.status === "configured" && analytics.countries_period_label
-          ? analytics.countries_period_label
-          : "Last 7 days";
+          ? "Map: " + analytics.countries_period_label
+          : "Map: last 7 days";
     }
 
     const chatAnalytics =
@@ -903,8 +901,8 @@
     destroyCharts();
     const chatByLanguage = chatAnalytics.by_language || {};
     const chatLanguageItems = [
-      { label: "es", value: Number(chatByLanguage.es || chatSpanish || 0) },
-      { label: "en", value: Number(chatByLanguage.en || chatEnglish || 0) },
+      { label: "Spanish", value: Number(chatByLanguage.es || chatSpanish || 0) },
+      { label: "English", value: Number(chatByLanguage.en || chatEnglish || 0) },
     ];
     const chatSectionItems = [
       { label: "view_projects", value: Number(sectionCounts.view_projects || 0) },
@@ -938,9 +936,7 @@
     const showQuantifiedInsights =
       showChatLanguageChart ||
       showChatSectionsChart ||
-      showWhatsappCounter ||
-      showGaTrafficChart ||
-      showGaTrendChart;
+      showWhatsappCounter;
 
     setCardVisible("quantifiedInsightsCard", showQuantifiedInsights);
     setCardVisible("chatLanguageChartCard", showChatLanguageChart);
@@ -954,13 +950,13 @@
       createDonutChart("chatLanguageDonutChart", chatLanguageItems);
     }
     if (showChatSectionsChart) {
-      createBarChart("chatSectionsBarChart", chatSectionItems, "#5da8ff");
+      createBarChart("chatSectionsBarChart", chatSectionItems, colors.ink);
     }
     if (showGaTrafficChart) {
-      createBarChart("gaTrafficSourcesBarChart", gaTrafficItems, "#2b70ff");
+      createBarChart("gaTrafficSourcesBarChart", gaTrafficItems, colors.gold);
     }
     if (showGaTrendChart) {
-      createLineChart("gaSessionsTrendChart", gaTrendItems, "#24b4a3");
+      createLineChart("gaSessionsTrendChart", gaTrendItems, colors.line);
     }
 
     const refreshNode = $("dashboardLastRefresh");

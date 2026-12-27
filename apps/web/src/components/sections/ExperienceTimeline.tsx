@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+﻿import CompanyLogo from "@/components/sections/CompanyLogo";
 import type { ExperienceEntry } from "@/lib/experience";
 
 type ExperienceTimelineProps = {
@@ -15,23 +15,9 @@ export default function ExperienceTimeline({ entries }: ExperienceTimelineProps)
           ) : null}
 
           <div className="flex flex-col gap-4 md:flex-row md:items-start">
-            <div className="flex items-center gap-3 md:w-72 md:flex-shrink-0">
-              <div className="flex h-14 w-14 items-center justify-center rounded-[1rem] border border-white/10 bg-white/[0.04]">
-                <Image
-                  src={entry.logo}
-                  alt={entry.logoAlt}
-                  width={120}
-                  height={56}
-                  className={
-                    entry.company.toLowerCase().includes("openbank")
-                      ? "object-contain w-10 h-10"
-                      : entry.company.toLowerCase().includes("movistar prosegur alarmas")
-                        ? "object-contain max-h-10 md:max-h-12"
-                        : "object-contain max-h-10 md:max-h-12"
-                  }
-                />
-              </div>
-              <div>
+            <div className="flex flex-wrap items-center gap-3 md:w-72 md:flex-shrink-0">
+              <CompanyLogo company={entry.company} logo={entry.logo} logoAlt={entry.logoAlt} />
+              <div className="min-w-36 flex-1">
                 <p className="eyebrow-label text-[0.72rem] font-semibold uppercase">{entry.period}</p>
                 <h3 className="mt-1 text-lg font-semibold text-white">{entry.company}</h3>
               </div>

@@ -9,7 +9,7 @@ import { educationEntries } from "@/lib/education";
 import { experienceSnapshot } from "@/lib/experience";
 import { buildMetadata } from "@/lib/metadata";
 import { projects } from "@/lib/projects";
-import { shortBio, siteConfig } from "@/lib/site";
+import { portrait, shortBio, siteConfig } from "@/lib/site";
 import { tools } from "@/lib/tools";
 
 export const metadata = buildMetadata({
@@ -51,7 +51,7 @@ export default async function HomePage() {
           <div className="mx-auto w-fit rounded-full border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0.03))] p-2 shadow-[0_30px_80px_-36px_rgba(2,6,23,0.95)]">
             <div className="h-56 w-56 overflow-hidden rounded-full border border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] md:h-64 md:w-64">
               <Image
-                src="/profile.jpg"
+                src={portrait}
                 alt="Professional portrait of Carlos San Miguel Ortega"
                 width={320}
                 height={320}

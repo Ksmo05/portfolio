@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import SectionHeader from "@/components/sections/SectionHeader";
 import { buildMetadata } from "@/lib/metadata";
+import { shortBio, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "Professional Profile | Carlos San Miguel",
@@ -15,13 +16,13 @@ export default function ProfessionalProfilePage() {
       <SectionHeader
         eyebrow="Professional Profile"
         title="Operations, Data & Practical Digital Support"
-        description="A professional profile focused on corporate operations, reporting, process support and practical uses of digital tools."
+        description={siteConfig.description}
       />
 
       <section className="section-shell rounded-[2rem] p-7 md:p-8">
         <h2 className="text-2xl font-semibold text-white">About</h2>
         <p className="text-muted mt-4 leading-7">
-          I work in corporate and consulting environments supporting operations, Purchasing and Aftersales processes. My experience includes SAP support, reporting follow-up, incident handling, coordination and KPI visibility using tools such as SAP, Qlik Sense and Excel.
+          {shortBio}
         </p>
         <p className="text-muted mt-3 leading-7">
           Alongside my professional work, I explore digital tools and practical AI workflows through personal initiatives focused on communication, information organization and productivity. My interest is applied and business-oriented rather than purely technical.
@@ -47,7 +48,7 @@ export default function ProfessionalProfilePage() {
       <section className="section-shell rounded-[2rem] p-7 md:p-8">
         <h2 className="text-2xl font-semibold text-white">Professional Context</h2>
         <ul className="text-muted mt-4 space-y-2 leading-7">
-          <li>Support for Purchasing and Aftersales processes in a corporate environment linked to BMW</li>
+          <li>Procurement support across EMEA, following purchasing operations in Spain and Portugal at rpc España</li>
           <li>Experience in reporting, SAP support, process follow-up and issue coordination</li>
           <li>Background across automotive, energy operations, public procurement, banking support and technical operations</li>
           <li>Practical interest in digital tools and AI to improve productivity and information flows</li>

@@ -5,13 +5,13 @@ import BlogCard from "@/components/cards/BlogCard";
 import ExperienceSnapshotCard from "@/components/cards/ExperienceSnapshotCard";
 import ProjectCard from "@/components/cards/ProjectCard";
 import SectionHeader from "@/components/sections/SectionHeader";
-import { getAllPosts } from "@/lib/blog";
+import { getAllPostMeta } from "@/lib/blog";
 import { getEducationEntries } from "@/lib/education";
 import { getExperienceSnapshot } from "@/lib/experience";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/metadata";
 import { getProjects } from "@/lib/projects";
-import { getShortBio, getSiteConfig } from "@/lib/site";
+import { currentCompany, currentRole, getShortBio, getSiteConfig, portrait } from "@/lib/site";
 import { tools } from "@/lib/tools";
 
 type PageProps = {
@@ -44,12 +44,12 @@ const copy: Record<
   }
 > = {
   en: {
-    heroTitle: "Procurement operations, KPI reporting and digital workflow professional focused on measurable process improvement.",
-    heroSubtitle: "Purchasing support, supplier governance, dashboards and practical digital execution with a business-first mindset.",
+    heroTitle: "Operations & procurement. Better processes through data.",
+    heroSubtitle: `${currentRole} at ${currentCompany}`,
     experienceTitle: "Professional Experience Snapshot",
-    experienceDesc: "Experience across purchasing operations, procurement workflows, KPI monitoring and process coordination.",
-    capabilitiesTitle: "Procurement, KPI and digital execution",
-    capabilitiesDesc: "Core areas that define my current profile in corporate operations and practical digital delivery.",
+    experienceDesc: "From public procurement to purchasing operations and functional SAP support across EMEA.",
+    capabilitiesTitle: "From purchase requests to payment",
+    capabilitiesDesc: "I connect day-to-day operations with process analysis and user support.",
     projectsTitle: "Applied Digital Projects",
     projectsDesc: "Selected initiatives that show how I use digital tools, structured information and practical AI to support communication and efficiency.",
     educationTitle: "Academic Background",
@@ -80,54 +80,54 @@ const copy: Record<
         body: "My interest in AI is practical: better writing support, information organization and more efficient workflows in everyday work.",
       },
     ],
-    toolsTitle: "Tools used in daily work",
-    toolsDesc: "SAP, Coupa, Qlik Sense and Excel support my work in procurement operations, KPI follow-up and process visibility.",
+    toolsTitle: "Tools and platforms",
+    toolsDesc: "I support SAP S/4HANA and Ariba users. My previous roles also involved Coupa, reporting in Excel and Qlik Sense, and case tracking in Salesforce.",
     viewExperience: "View Experience",
     profileButton: "Professional Profile",
-    capabilities: ["Procurement operations", "Purchasing support", "KPI / Reporting", "Supplier governance", "Digital workflows"],
+    capabilities: ["Procure-to-Pay", "SAP S/4HANA & Ariba", "KPI reporting", "Process improvement", "Digital tools & AI"],
   },
   es: {
-    heroTitle: "Profesional de operaciones de procurement, reporting KPI y workflows digitales centrado en mejora de procesos medible.",
-    heroSubtitle: "Soporte a purchasing, supplier governance, dashboards y ejecucion digital practica con enfoque de negocio.",
-    experienceTitle: "Resumen de Experiencia Profesional",
-    experienceDesc: "Experiencia en operaciones de purchasing, workflows de procurement, seguimiento KPI y coordinacion de procesos.",
-    capabilitiesTitle: "Procurement, KPI y ejecucion digital",
-    capabilitiesDesc: "Areas clave que definen mi perfil actual en operaciones corporativas y entrega digital practica.",
-    projectsTitle: "Proyectos Digitales Aplicados",
-    projectsDesc: "Iniciativas seleccionadas que muestran como utilizo herramientas digitales, informacion estructurada e IA practica para apoyar comunicacion y eficiencia.",
-    educationTitle: "Formacion Academica",
-    educationDesc: "Formacion que respalda una vision de negocio aplicada a operaciones, datos y herramientas digitales.",
-    blogTitle: "Ultimos Articulos",
-    blogDesc: "Articulos sobre dashboards, documentacion, operaciones y usos practicos de herramientas digitales en contextos de negocio.",
-    thinkingTitle: "Areas de Interes",
-    thinkingDesc: "Temas que conectan mi experiencia profesional con la mejora digital practica.",
+    heroTitle: "Operaciones y compras. Mejores procesos con datos.",
+    heroSubtitle: `${currentRole} en ${currentCompany}`,
+    experienceTitle: "Experiencia profesional",
+    experienceDesc: "De la contratación pública a las operaciones de compras y el soporte funcional de SAP en EMEA.",
+    capabilitiesTitle: "De la solicitud al pago",
+    capabilitiesDesc: "Combino la operativa diaria con el análisis de procesos y el soporte a usuarios.",
+    projectsTitle: "Proyectos digitales",
+    projectsDesc: "Ejemplos de cómo organizo información, preparo informes y aplico la IA a tareas concretas.",
+    educationTitle: "Formación académica",
+    educationDesc: "Administración de empresas, sistemas y tecnologías digitales.",
+    blogTitle: "Últimos artículos",
+    blogDesc: "Casos prácticos sobre informes, documentación y soporte a usuarios.",
+    thinkingTitle: "Áreas de interés",
+    thinkingDesc: "Preguntas que surgen al trabajar con procesos y personas.",
     thinkingCards: [
       {
         icon: "OPS",
         title: "Operaciones y procesos de negocio",
-        body: "Me interesa como procesos mas claros, mejor coordinacion y seguimiento estructurado mejoran la ejecucion del trabajo diario.",
+        body: "¿Qué parte de un proceso se puede simplificar sin perder trazabilidad?",
       },
       {
         icon: "DATA",
-        title: "Analisis de datos y dashboards",
-        body: "Los dashboards, el reporting y el seguimiento de KPI ayudan a leer mejor la informacion y a hacerla mas util para la gestion operativa.",
+        title: "Análisis de datos y cuadros de mando",
+        body: "¿Qué indicadores permiten detectar a tiempo una incidencia que se repite?",
       },
       {
         icon: "TOOLS",
         title: "Herramientas digitales y productividad",
-        body: "Exploro herramientas digitales que ayudan a organizar informacion, mejorar productividad y facilitar workflows mas fluidos.",
+        body: "¿Cómo hacer que el equipo encuentre la información que necesita sin duplicar registros?",
       },
       {
         icon: "AI",
-        title: "Usos practicos de la IA",
-        body: "Mi interes por la IA es practico: mejor apoyo a redaccion, organizacion de informacion y workflows mas eficientes en tareas cotidianas.",
+        title: "Usos prácticos de la IA",
+        body: "¿Qué tareas de redacción y clasificación puede agilizar la IA con revisión humana?",
       },
     ],
-    toolsTitle: "Herramientas del trabajo diario",
-    toolsDesc: "SAP, Coupa, Qlik Sense y Excel apoyan mi trabajo en operaciones de compras, seguimiento KPI y visibilidad de procesos.",
+    toolsTitle: "Herramientas y plataformas",
+    toolsDesc: "Doy soporte a usuarios de SAP S/4HANA y Ariba. También he trabajado con Coupa, Excel y Qlik Sense para compras e informes y con Salesforce para gestionar incidencias.",
     viewExperience: "Ver Experiencia",
     profileButton: "Perfil Profesional",
-    capabilities: ["Procurement", "Soporte a purchasing", "Reporting KPI", "Supplier governance", "Workflows digitales"],
+    capabilities: ["Ciclo de compras P2P", "SAP S/4HANA y Ariba", "Indicadores e informes", "Mejora de procesos", "Herramientas digitales e IA"],
   },
 };
 
@@ -154,19 +154,21 @@ export default async function LocalizedHomePage({ params }: PageProps) {
 
   const text = copy[locale];
   const site = getSiteConfig(locale);
-  const posts = (await getAllPosts(locale)).slice(0, 3);
+  const articles = getAllPostMeta(locale);
+  const featured = articles.find((post) => post.featuredProject);
+  const posts = articles.filter((post) => post !== featured).slice(0, 3);
   const projects = getProjects(locale).slice(0, 3);
   const experience = getExperienceSnapshot(locale);
   const education = getEducationEntries(locale);
 
   return (
-    <div className="page-shell space-y-0 py-10 md:py-14">
-      <section className="grid items-center gap-12 py-16 md:gap-16 md:py-24 lg:grid-cols-[1.08fr_0.92fr]">
+    <div className="page-shell space-y-0 py-5">
+      <section className="grid items-center gap-10 py-8 md:gap-14 md:py-12 lg:grid-cols-[1.08fr_0.92fr]">
         <div className="animate-fade-up">
           <p className="eyebrow-label text-[0.72rem] font-semibold uppercase">{site.name} {" | "} {site.location}</p>
-          <h1 className="mt-6 max-w-4xl text-5xl font-semibold tracking-[-0.05em] text-white md:text-7xl md:leading-[0.96]">{text.heroTitle}</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-200 md:text-2xl md:leading-9">{text.heroSubtitle}</p>
-          <p className="text-muted mt-6 max-w-2xl text-base leading-8 md:text-lg">{getShortBio(locale)}</p>
+          <h1 className="hero-title mt-5 max-w-4xl">{text.heroTitle}</h1>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-champagne md:text-xl">{text.heroSubtitle}</p>
+          <p className="text-muted mt-5 max-w-2xl text-base leading-7">{getShortBio(locale)}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={`/${locale}/experience`} className="button-primary rounded-full px-5 py-3 text-sm font-semibold">{text.viewExperience}</Link>
             <Link href={`/${locale}/professional-profile`} className="button-secondary rounded-full px-5 py-3 text-sm font-semibold">{text.profileButton}</Link>
@@ -174,21 +176,21 @@ export default async function LocalizedHomePage({ params }: PageProps) {
         </div>
 
         <div className="space-y-6">
-          <div className="mx-auto w-fit rounded-full border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0.03))] p-2 shadow-[0_30px_80px_-36px_rgba(2,6,23,0.95)]">
+          <div className="portrait-frame mx-auto w-fit rounded-full">
             <div className="h-56 w-56 overflow-hidden rounded-full border border-white/14 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] md:h-64 md:w-64">
-              <Image src="/profile.jpg" alt="Professional portrait of Carlos San Miguel Ortega" width={320} height={320} className="h-full w-full object-cover" priority />
+              <Image src={portrait} alt={locale === "es" ? "Retrato de Carlos San Miguel Ortega" : "Portrait of Carlos San Miguel Ortega"} sizes="(min-width: 768px) 256px, 224px" width={320} height={320} className="h-full w-full object-cover" priority />
             </div>
           </div>
-          <div className="section-shell rounded-[2rem] p-8">
+          <div className="section-shell rounded-[1.5rem] p-5 md:p-6">
             <p className="eyebrow-label text-[0.72rem] font-semibold uppercase">{text.toolsTitle}</p>
             <p className="text-muted mt-4 text-sm leading-6">{text.toolsDesc}</p>
-            <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
               {tools.map((tool) => (
-                <div key={tool.slug} className="rounded-[1.2rem] border border-white/8 bg-white/[0.03] p-3">
-                  <div className="flex h-16 items-center justify-center rounded-[1rem] border border-white/8 bg-white/[0.03]">
-                    <Image src={tool.logo} alt={`${tool.name} logo`} width={48} height={48} className="h-12 w-12 object-contain" />
+                <div key={tool.slug} className="min-w-0 text-center">
+                  <div className="flex h-14 items-center justify-center rounded-xl bg-white/5">
+                    <Image src={tool.logo} alt={`${tool.name} logo`} width={48} height={48} className="h-10 w-10 object-contain" />
                   </div>
-                  <span className="mt-3 block text-xs font-medium text-slate-200">{tool.name}</span>
+                  <span className="mt-2 block text-xs font-medium text-slate-200 [overflow-wrap:anywhere]">{tool.name}</span>
                 </div>
               ))}
             </div>
@@ -206,7 +208,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       </section>
 
       <section className="section-shell-muted rounded-[2rem] px-6 py-20 md:px-8">
-        <SectionHeader eyebrow={locale === "es" ? "Areas Clave" : "Key Areas"} title={text.capabilitiesTitle} description={text.capabilitiesDesc} />
+        <SectionHeader eyebrow={locale === "es" ? "Áreas clave" : "Key Areas"} title={text.capabilitiesTitle} description={text.capabilitiesDesc} />
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
           {text.capabilities.map((capability) => (
             <article key={capability} className="card-surface-soft rounded-[1.35rem] p-5 text-sm font-medium text-slate-200">{capability}</article>
@@ -217,6 +219,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
       <section className="py-20 md:py-24">
         <SectionHeader eyebrow={locale === "es" ? "Proyectos" : "Projects"} title={text.projectsTitle} description={text.projectsDesc} />
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {featured && <BlogCard post={featured} locale={locale} spotlight />}
           {projects.map((project) => (
             <ProjectCard key={project.slug} project={project} locale={locale} />
           ))}

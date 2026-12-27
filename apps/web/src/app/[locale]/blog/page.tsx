@@ -12,14 +12,14 @@ const copy: Record<Locale, { title: string; desc: string; eyebrow: string; pageT
   en: {
     pageTitle: "Blog",
     eyebrow: "Knowledge Hub",
-    title: "Operations and Reporting Blog",
-    desc: "Practical articles for professionals improving operational visibility, KPI communication, and process coordination across business teams.",
+    title: "Procurement, operations and reporting",
+    desc: "Case studies on user support, process improvement and using data to guide decisions.",
   },
   es: {
     pageTitle: "Blog",
-    eyebrow: "Repositorio de Conocimiento",
-    title: "Blog de Operaciones y Reporting",
-    desc: "Articulos practicos para profesionales que mejoran visibilidad operativa, comunicacion KPI y coordinacion de procesos.",
+    eyebrow: "Blog",
+    title: "Compras, operaciones y análisis de datos",
+    desc: "Casos prácticos sobre soporte a usuarios, mejora de procesos y uso de datos para tomar decisiones.",
   },
 };
 

@@ -12,11 +12,18 @@ export function middleware(request: NextRequest) {
   const segments = pathname.split("/").filter(Boolean);
   const first = segments[0];
 
+  const url = request.nextUrl.clone();
+  const locale = first && isLocale(first) ? first : defaultLocale;
+  const route = first && isLocale(first) ? segments.slice(1).join("/") : segments.join("/");
+  if (route === "about") {
+    url.pathname = `/${locale}/professional-profile`;
+    return NextResponse.redirect(url);
+  }
+
   if (first && isLocale(first)) {
     return NextResponse.next();
   }
 
-  const url = request.nextUrl.clone();
   url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);
 }

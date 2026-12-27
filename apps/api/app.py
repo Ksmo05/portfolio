@@ -2,11 +2,12 @@ import json
 import logging
 import os
 import re
+import secrets
 import sqlite3
 import unicodedata
 from io import BytesIO
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from time import perf_counter
@@ -17,12 +18,15 @@ from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.security import HTTPBasic
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from openai import OpenAI
 from openpyxl import Workbook
 from openpyxl.styles import Font
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from starlette.datastructures import MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 import requests
 
 try:
@@ -48,8 +52,8 @@ CHAT_SOURCE_EQUIVALENTS = (
     "chat-widget",
     "portfolio-chatwidget",
     "portfolio-widget-chat",
-    "portfolio-vercel",
 )
+FORM_SOURCES = ("portfolio-form", "contact-form", "contact", "portfolio-contact", "portfolio-widget")
 WHATSAPP_NUMBER = "+34 691068400"
 WHATSAPP_LINK = "https://wa.me/34691068400"
 WHATSAPP_TEXT = {
@@ -76,63 +80,113 @@ THEME_RULES = [
     ("api-integration", "API and integration topics", {"api", "integration", "webhook", "backend", "database", "sqlite", "fastapi", "smtp", "integracion", "integración"}),
 ]
 
+CURRENT_ROLE = {
+    "en": "Since September 2026, Carlos has worked at Palladium Hotel Group as Procurement Key User Sr.Advisor EMEA in Pozuelo de Alarcón, Madrid. He supports SAP S/4HANA and SAP Ariba users and coordinates with Purchasing and Finance to resolve issues across the Procure-to-Pay cycle.",
+    "es": "Desde septiembre de 2026, Carlos trabaja en Palladium Hotel Group como Procurement Key User Sr.Advisor EMEA en Pozuelo de Alarcón, Madrid. Da soporte a usuarios de SAP S/4HANA y SAP Ariba y se coordina con Compras y Finanzas para resolver incidencias del ciclo de compra a pago.",
+}
+
+RPC_ROLE = {
+    "en": "From November 2025 to September 2026, Carlos worked as Purchasing & Procurement Operations Consultant at rpc España. He managed purchasing operations in Spain and Portugal, supported SAP and Coupa users and tracked KPIs in Qlik Sense and Excel. He also supported audits, ICS controls and supplier governance in an automotive environment linked to BMW.",
+    "es": "De noviembre de 2025 a septiembre de 2026, Carlos fue Purchasing & Procurement Operations Consultant en rpc España. Gestionó las compras de España y Portugal, dio soporte en SAP y Coupa y analizó indicadores con Qlik Sense y Excel. También colaboró en auditorías, controles ICS y gestión de proveedores en un entorno de automoción vinculado a BMW.",
+}
+
+PROFILE_SUMMARY = {
+    "en": "Carlos combines procurement operations, SAP support and data analysis. At Palladium Hotel Group he helps teams resolve purchasing issues across EMEA. He also explores practical uses of AI to simplify everyday work.",
+    "es": "Carlos combina operaciones de compras, soporte en SAP y análisis de datos. En Palladium Hotel Group ayuda a resolver incidencias de compras en EMEA. También explora usos prácticos de la IA para simplificar el trabajo diario.",
+}
+
+P2P_SUPPORT = {
+    "en": "At Palladium Hotel Group, Carlos follows purchase requisitions, orders, receipts and invoices. He reviews approvals, identifies recurring issues and proposes improvements. His functional focus includes SAP S/4HANA, SAP MM and SAP Ariba.",
+    "es": "En Palladium Hotel Group, Carlos hace seguimiento de solicitudes, pedidos, recepciones y facturas. Revisa aprobaciones, identifica incidencias recurrentes y propone mejoras. Su ámbito funcional incluye SAP S/4HANA, SAP MM y SAP Ariba.",
+}
+
+SUPPLIER_CASE = "procurement-supplier-support"
+SUPPLIER_TITLE = "Procurement Supplier Support"
+SUPPLIER_FACTS = {
+    "es": {
+        "overview": "Procurement Supplier Support es una herramienta personal de Carlos para gestionar incidencias entre SAP S/4HANA y SAP Ariba. Combina un formulario guiado, una base de conocimiento y un panel de seguimiento.",
+        "metrics": "El panel mide las incidencias abiertas, el tiempo de resolución, los proveedores con más casos abiertos y el porcentaje de incidencias resueltas fuera de SAP Ariba. Carlos busca reducir ese porcentaje sin alargar los plazos.",
+        "design": "Carlos diseñó el flujo de resolución en draw.io. Con ayuda de Copilot generó HTML y JavaScript y trabajó con el código en Visual Studio Code.",
+        "scope": "Es una iniciativa personal, no una implantación oficial de Palladium Hotel Group. La herramienta guía el diagnóstico. Carlos hace las comprobaciones en SAP S/4HANA y SAP Ariba y decide cómo resolver cada caso.",
+        "training": "El siguiente paso que plantea Carlos es identificar qué formación ayudaría a proveedores y usuarios internos y comparar la frecuencia de incidencias antes y después de cada sesión.",
+    },
+    "en": {
+        "overview": "Procurement Supplier Support is Carlos’ personal tool for managing issues across SAP S/4HANA and SAP Ariba. It combines a guided form, a knowledge base and a dashboard.",
+        "metrics": "The dashboard tracks open issues, resolution time, suppliers with the most open cases and the percentage of issues resolved outside SAP Ariba. Carlos wants to reduce that percentage without increasing resolution times.",
+        "design": "Carlos mapped the resolution workflow in draw.io. He used Copilot to help generate HTML and JavaScript and worked with the code in Visual Studio Code.",
+        "scope": "This is a personal initiative, not an official Palladium Hotel Group rollout. The tool guides the investigation. Carlos performs the checks in SAP S/4HANA and SAP Ariba and decides how to resolve each case.",
+        "training": "Carlos plans to identify training needs for suppliers and internal users, then compare how often issues recur before and after each session.",
+    },
+}
+
 CHAT_PROFILE_FACTS = {
     "en": [
-        "Carlos works at the intersection of operations, data, digital workflows, and practical AI.",
-        "Carlos currently works at The Retail Performance Company (RPC) since November 2025.",
-        "His profile is corporate, business-oriented, and grounded in procurement operations, KPI reporting, process coordination, and digital support.",
-        "At RPC, his work is focused on purchasing operations across Spain and Portugal, KPI monitoring, supplier governance, procurement compliance, and practical digital execution in a BMW-related environment.",
-        "He works with SAP, Coupa, Qlik Sense, and Excel to support buyers, suppliers, reporting, audits, issue resolution, and workflow optimization.",
-        "His background also includes back-office operations, documentation validation, public procurement support, banking operations, and technical support operations.",
-        "His projects show practical uses of digital tools, dashboards, structured information, and AI for productivity.",
+        PROFILE_SUMMARY["en"], CURRENT_ROLE["en"], P2P_SUPPORT["en"], RPC_ROLE["en"],
+        " ".join(SUPPLIER_FACTS["en"].values()),
+        "His earlier work included solar financing at Endesa, public procurement in Madrid, banking, customer service and remote support.",
+        "His personal projects include dashboards and AI-assisted digital tools. Do not present him as a software engineer or claim employer endorsement.",
     ],
     "es": [
-        "Carlos trabaja en la interseccion entre operaciones, datos, workflows digitales e IA practica.",
-        "Carlos trabaja actualmente en The Retail Performance Company (RPC) desde noviembre de 2025.",
-        "Su perfil es corporativo, orientado a negocio y centrado en procurement, reporting KPI, coordinacion de procesos y soporte digital.",
-        "En RPC, su trabajo se centra en operaciones de purchasing en Espana y Portugal, seguimiento de KPI, supplier governance, procurement compliance y ejecucion digital practica en un entorno vinculado a BMW.",
-        "Trabaja con SAP, Coupa, Qlik Sense y Excel para dar soporte a buyers, suppliers, reporting, auditorias, incidencias y optimizacion de workflows.",
-        "Su trayectoria tambien incluye back office, validacion documental, soporte a contratacion publica, operaciones bancarias y soporte tecnico-operativo.",
-        "Sus proyectos muestran usos practicos de herramientas digitales, dashboards, informacion estructurada e IA para productividad.",
+        PROFILE_SUMMARY["es"], CURRENT_ROLE["es"], P2P_SUPPORT["es"], RPC_ROLE["es"],
+        " ".join(SUPPLIER_FACTS["es"].values()),
+        "Antes trabajó en financiación solar en Endesa, contratación pública en Madrid, banca, atención al cliente y soporte remoto.",
+        "Sus proyectos personales incluyen cuadros de mando y herramientas digitales creadas con ayuda de IA. No lo presentes como desarrollador tradicional ni atribuyas a su empresa la aprobación de sus proyectos.",
     ],
 }
 
 PORTFOLIO_ROLE_FACTS = {
     "en": {
-        "current_role": "Carlos currently works at The Retail Performance Company (RPC) since November 2025 as a Purchasing & Procurement Operations Consultant. His current work is focused on purchasing operations across Spain and Portugal, KPI monitoring, supplier governance, procurement compliance, and SAP/Coupa operational support in a BMW-related business environment.",
+        "current_role": CURRENT_ROLE["en"],
         "education": [
             "Bachelor's Degree in Business Administration at Universidad Rey Juan Carlos, with an academic foundation in business management, organizational processes, finance, and operational decision-making.",
             "Higher Technician in Network Systems Administration (ASIR) at Universidad Europea, focused on systems administration, infrastructure fundamentals, and IT support environments.",
+            "University certificate in cybersecurity, AI and big data, financial accounting training at Experis Academy, SAP S/4HANA Sourcing and Procurement course completion and B2 English at Escuela Oficial de Idiomas.",
             "Additional certifications in Generative AI and AI integration for business strategy, reinforcing analytical and digital capabilities applied to operations contexts.",
         ],
         "previous_experience": [
+            RPC_ROLE["en"],
             "Endesa (2025) - Back Office Operations, focused on documentation, validation, and coordination in solar financing workflows using Salesforce.",
             "Ayuntamiento de Madrid (2022 - 2025) - Administrative Procurement Support, with work in documentation control, public procurement coordination, and process follow-up.",
             "Openbank (2021 - 2022) - Banking Customer Support, covering customer operations, fraud alerts, KYC checks, and regulated banking workflows.",
             "Movistar Prosegur Alarmas (2019 - 2020) - Technical Support Operations, combining incident handling, service coordination, and technician scheduling.",
+            "Yoigo (2017-2018) - Customer service. Cetelem (2016-2017) - Credit operations support.",
         ],
     },
     "es": {
-        "current_role": "Carlos trabaja actualmente en The Retail Performance Company (RPC) desde noviembre de 2025 como Consultor de Operaciones de Purchasing y Procurement. Su trabajo actual se centra en operaciones de purchasing en Espana y Portugal, seguimiento de KPI, supplier governance, procurement compliance y soporte operativo en SAP/Coupa dentro de un entorno vinculado a BMW.",
+        "current_role": CURRENT_ROLE["es"],
         "education": [
             "Grado en Administracion y Direccion de Empresas en la Universidad Rey Juan Carlos, con base academica en gestion empresarial, procesos organizativos, finanzas y toma de decisiones operativas.",
             "Tecnico Superior en Administracion de Sistemas en Red (ASIR) en la Universidad Europea, con formacion en administracion de sistemas, fundamentos de infraestructura y entornos de soporte TI.",
+            "Certificado universitario en ciberseguridad, IA y big data, contabilidad financiera en Experis Academy, curso de SAP S/4HANA Sourcing and Procurement e inglés B2 en la Escuela Oficial de Idiomas.",
             "Certificaciones complementarias en IA generativa e integracion de IA en estrategia empresarial, orientadas a reforzar capacidades analiticas y digitales aplicadas a entornos operativos.",
         ],
         "previous_experience": [
+            RPC_ROLE["es"],
             "Endesa (2025) - Operaciones Back Office, con foco en documentacion, validacion y coordinacion en workflows de financiacion solar usando Salesforce.",
             "Ayuntamiento de Madrid (2022 - 2025) - Soporte Administrativo en Contratacion, trabajando en control documental, coordinacion de contratacion publica y seguimiento de procesos.",
             "Openbank (2021 - 2022) - Soporte al Cliente Bancario, cubriendo operativa de cliente, alertas de fraude, controles KYC y workflows bancarios regulados.",
             "Movistar Prosegur Alarmas (2019 - 2020) - Operaciones de Soporte Tecnico, combinando gestion de incidencias, coordinacion de servicio y planificacion de visitas de tecnicos.",
+            "Yoigo (2017-2018) - Atención al cliente. Cetelem (2016-2017) - Apoyo a operaciones de crédito.",
         ],
     },
 }
 
 EXPERIENCE_DETAIL_FACTS = {
+    "yoigo": {
+        "terms": {"yoigo"},
+        "en": "At Yoigo, Carlos handled billing enquiries, Wi-Fi and router issues, shipments and technician appointments.",
+        "es": "En Yoigo, Carlos atendió consultas de facturación e incidencias de wifi y router, y gestionó envíos y citas técnicas.",
+        "thread_title": "Yoigo experience",
+    },
+    "cetelem": {
+        "terms": {"cetelem"},
+        "en": "At Cetelem, Carlos reviewed financial and company documents for credit applications and followed KYC procedures.",
+        "es": "En Cetelem, Carlos validó documentación financiera y societaria para expedientes de crédito y aplicó procedimientos KYC.",
+        "thread_title": "Cetelem experience",
+    },
     "rpc": {
         "terms": {"rpc", "retail performance company"},
-        "en": "At The Retail Performance Company (RPC), Carlos works as a Purchasing & Procurement Operations Consultant. The role combines purchasing operations across Spain and Portugal, KPI monitoring, supplier governance, SAP and Coupa support, procurement compliance, and workflow optimization in a BMW-related business environment.",
-        "es": "En The Retail Performance Company (RPC), Carlos trabaja como Consultor de Operaciones de Purchasing y Procurement. El rol combina operaciones de purchasing en Espana y Portugal, seguimiento de KPI, supplier governance, soporte en SAP y Coupa, compliance de compras y optimizacion de workflows en un entorno vinculado a BMW.",
+        **RPC_ROLE,
         "thread_title": "RPC experience",
     },
     "endesa": {
@@ -163,24 +217,22 @@ EXPERIENCE_DETAIL_FACTS = {
 
 TOOLING_FACTS = {
     "en": {
-        "current_tools": "In his current role at The Retail Performance Company (RPC), Carlos mainly works with SAP, Coupa, Excel, and Qlik Sense.",
-        "previous_tools": "In previous experience, the clearest tool explicitly reflected in the portfolio is Salesforce, especially in Endesa.",
-        "sap": "Yes. Carlos works with SAP in his current role at The Retail Performance Company (RPC).",
-        "excel": "Yes. Carlos uses Excel in his current role at The Retail Performance Company (RPC).",
-        "qlik-sense": "Yes. Carlos uses Qlik Sense in his current role at The Retail Performance Company (RPC).",
-        "coupa": "Yes. Carlos also works with Coupa in his current procurement operations role at The Retail Performance Company (RPC).",
-        "salesforce": "Yes. Carlos used Salesforce especially in his experience at Endesa.",
-        "endesa_tools": "At Endesa, the most relevant tool reflected in the portfolio is Salesforce.",
+        "current_tools": "At Palladium Hotel Group, Carlos provides functional support for SAP S/4HANA and SAP Ariba. He has also used Excel and Qlik Sense for reporting.",
+        "previous_tools": "He worked with SAP, Coupa, Qlik Sense and Excel at rpc España, and Salesforce at Endesa.",
+        "sap": P2P_SUPPORT["en"],
+        "excel": "Carlos has used Excel for KPI tracking and operational reports, including at rpc España.",
+        "qlik-sense": "He used Qlik Sense at rpc España to track purchasing KPIs and analyse operational data.",
+        "coupa": "He supported Coupa users at rpc España. His current role focuses on SAP S/4HANA and Ariba.",
+        "salesforce": "Carlos used Salesforce to track solar project issues at Endesa.",
     },
     "es": {
-        "current_tools": "En su trabajo actual en The Retail Performance Company (RPC), Carlos utiliza principalmente SAP, Coupa, Excel y Qlik Sense.",
-        "previous_tools": "En experiencia previa, la herramienta mas clara que aparece reflejada en el portfolio es Salesforce, especialmente en Endesa.",
-        "sap": "Si. Carlos trabaja con SAP en su rol actual en The Retail Performance Company (RPC).",
-        "excel": "Si. Carlos utiliza Excel en su rol actual en The Retail Performance Company (RPC).",
-        "qlik-sense": "Si. Carlos utiliza Qlik Sense en su rol actual en The Retail Performance Company (RPC).",
-        "coupa": "Si. Carlos tambien trabaja con Coupa en su rol actual de operaciones de procurement en The Retail Performance Company (RPC).",
-        "salesforce": "Si. Carlos ha usado Salesforce especialmente en su experiencia en Endesa.",
-        "endesa_tools": "En Endesa, la herramienta mas relevante que aparece reflejada en el portfolio es Salesforce.",
+        "current_tools": "En Palladium Hotel Group, Carlos da soporte funcional en SAP S/4HANA y SAP Ariba. También ha utilizado Excel y Qlik Sense para preparar informes.",
+        "previous_tools": "En rpc España trabajó con SAP, Coupa, Qlik Sense y Excel. En Endesa utilizó Salesforce.",
+        "sap": P2P_SUPPORT["es"],
+        "excel": "Carlos ha utilizado Excel para analizar indicadores y preparar informes operativos, por ejemplo en rpc España.",
+        "qlik-sense": "En rpc España utilizó Qlik Sense para seguir los indicadores de compras y analizar datos operativos.",
+        "coupa": "Carlos dio soporte a usuarios de Coupa en rpc España. Su puesto actual se centra en SAP S/4HANA y Ariba.",
+        "salesforce": "En Endesa utilizó Salesforce para registrar y seguir incidencias en proyectos solares.",
     },
 }
 
@@ -236,7 +288,7 @@ ROLE_REPLY_FACTS = {
         "kpi-dashboard": "Yes, he could contribute in KPI or dashboard-focused roles, especially where data visibility needs to support business follow-up and operational decisions.",
         "process-improvement": "Yes, that makes sense. His profile is well aligned with roles focused on process visibility, structured follow-up, reporting, and practical improvement opportunities.",
         "purchasing-support": "Yes, especially because his recent experience includes Purchasing support, SAP-related follow-up, reporting, and coordination in a BMW-related environment.",
-        "aftersales-support": "Yes, that fits well. His current role already includes Aftersales-related support, coordination, reporting, and operational follow-up.",
+        "aftersales-support": "His earlier automotive experience at rpc España and his background in issue handling could help in an aftersales support role.",
         "sales-operations": "Potentially yes, especially in roles that combine business support, reporting, KPI follow-up, and coordination rather than pure sales execution.",
         "data-reporting-support": "Yes, that is a very natural fit. His profile is strong in data visibility, reporting support, dashboards, and structured operational follow-up.",
         "workflow-automation-support": "Yes, especially when the focus is practical workflow improvement, digital support, reporting automation, and applied AI rather than traditional software engineering.",
@@ -256,7 +308,7 @@ ROLE_REPLY_FACTS = {
         "kpi-dashboard": "Si, podria aportar en roles centrados en KPI o dashboards, sobre todo cuando la visibilidad de datos tenga que apoyar el seguimiento del negocio y la operativa.",
         "process-improvement": "Si, tiene sentido. Su perfil esta bastante alineado con roles de visibilidad de procesos, seguimiento estructurado, reporting y mejora practica de la operativa.",
         "purchasing-support": "Si, especialmente porque su experiencia reciente incluye soporte a Purchasing, seguimiento relacionado con SAP, reporting y coordinacion en un entorno vinculado a BMW.",
-        "aftersales-support": "Si, encaja bien. Su rol actual ya incluye soporte relacionado con Aftersales, coordinacion, reporting y seguimiento operativo.",
+        "aftersales-support": "La experiencia previa de Carlos en automoción en rpc España y la gestión de incidencias pueden ser útiles en soporte de posventa.",
         "sales-operations": "Podria tener sentido, sobre todo en funciones que combinen soporte a negocio, reporting, KPIs y coordinacion, mas que venta pura.",
         "data-reporting-support": "Si, ese es un encaje muy natural. Su perfil es fuerte en visibilidad de datos, soporte a reporting, dashboards y seguimiento operativo estructurado.",
         "workflow-automation-support": "Si, sobre todo cuando el foco esta en mejorar workflows, soporte digital, automatizacion de reporting e IA aplicada de forma practica, no en desarrollo tradicional.",
@@ -354,12 +406,12 @@ def language_scores(text: str) -> tuple[int, int]:
         "hola", "gracias", "quiero", "necesito", "puedes", "podrias", "perfil", "resumen", "proyectos",
         "experiencia", "contacto", "contactar", "encaje", "operaciones", "proceso", "procesos",
         "datos", "mostrar", "muestrame", "como", "por", "que", "hablame", "cuentame", "espanol",
-        "ahora", "sigue", "seguimos", "mas", "relevantes", "rol", "roles",
+        "ahora", "sigue", "seguimos", "mas", "relevantes", "rol", "roles", "incidencias", "proveedores",
     }
     en_terms = {
         "hello", "thanks", "want", "need", "can", "could", "profile", "summary", "projects",
         "experience", "contact", "fit", "operations", "process", "processes", "data", "show",
-        "about", "why", "how", "english", "continue", "relevant", "role", "roles", "please",
+        "about", "why", "how", "english", "continue", "relevant", "role", "roles", "please", "what", "issues", "suppliers",
     }
     es_score = len(tokens & es_terms)
     en_score = len(tokens & en_terms)
@@ -466,6 +518,16 @@ class Settings:
     ga4_property_id: str
     google_application_credentials: str
     google_application_credentials_json: str
+    dashboard_username: str = field(default="", repr=False)
+    dashboard_password: str = field(default="", repr=False)
+
+    @property
+    def dashboard_configured(self) -> bool:
+        return bool(
+            self.dashboard_username and self.dashboard_username.isascii()
+            and ":" not in self.dashboard_username
+            and self.dashboard_password.strip() and self.dashboard_password.isascii()
+        )
 
 
 def parse_bool_env(value: str, default: bool = False) -> bool:
@@ -504,6 +566,8 @@ def load_settings() -> Settings:
     resend_from_email = os.getenv("RESEND_FROM_EMAIL", "").strip() or email_from
     return Settings(
         database_path=resolve_database_path(),
+        dashboard_username=os.getenv("DASHBOARD_USERNAME", "").strip(),
+        dashboard_password=os.getenv("DASHBOARD_PASSWORD", ""),
         openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini").strip(),
         resend_api_key=os.getenv("RESEND_API_KEY", "").strip(),
@@ -647,57 +711,46 @@ def canonicalize_source(value: Any, has_history: bool = False) -> str:
     source_key = normalize_source_key(value)
     if not source_key:
         return CHAT_WIDGET_SOURCE
-    if source_key in {"portfolio-vercel", "portfolio-form", "contact-form", "contact"}:
-        return CHAT_WIDGET_SOURCE
+    if source_key in FORM_SOURCES:
+        return source_key
+    if source_key == "portfolio-vercel":
+        return CHAT_WIDGET_SOURCE if has_history else source_key
     if "chat" in source_key or "widget" in source_key or "assistant" in source_key:
         return CHAT_WIDGET_SOURCE
     return source_key
 
 
 def chat_scope_where(alias: str = "m") -> str:
-    placeholders = ", ".join(["?"] * len(CHAT_SOURCE_EQUIVALENTS))
+    # Old deployments relabelled forms as chat. Require chat evidence for
+    # ambiguous records rather than rewriting the original source at startup.
+    source = f"LOWER(TRIM(COALESCE({alias}.source, '')))"
+    forms = ", ".join(["?"] * len(FORM_SOURCES))
+    chats = ", ".join(["?"] * len(CHAT_SOURCE_EQUIVALENTS))
     return f"""
-        (
-            COALESCE(NULLIF(TRIM(LOWER({alias}.source)), ''), '') = ?
-            OR COALESCE(NULLIF(TRIM(LOWER({alias}.source)), ''), '') IN ({placeholders})
-            OR COALESCE(NULLIF(TRIM(LOWER({alias}.source)), ''), '') LIKE '%chat%'
-            OR COALESCE(NULLIF(TRIM(LOWER({alias}.analysis_engine)), ''), '') LIKE 'chat-%'
-            OR COALESCE(NULLIF(TRIM({alias}.chat_intent), ''), '') <> ''
-            OR COALESCE({alias}.whatsapp_handoff, 0) = 1
+        {source} NOT IN ({forms})
+        AND TRIM(COALESCE({alias}.raw_message, {alias}.message_text, '')) <> ''
+        AND (
+            LOWER({alias}.analysis_engine) LIKE 'chat-%'
             OR {alias}.response_latency_ms IS NOT NULL
+            OR COALESCE({alias}.whatsapp_handoff, 0) = 1
             OR (
-                COALESCE(NULLIF(TRIM(LOWER({alias}.source)), ''), '') IN ('portfolio-vercel', 'portfolio-form', 'contact-form')
-                AND COALESCE(NULLIF(TRIM({alias}.user_email), ''), '') = ''
-                AND COALESCE(NULLIF(TRIM({alias}.company), ''), '') = ''
-                AND COALESCE(NULLIF(TRIM(LOWER({alias}.user_name)), ''), '') IN ('', 'website visitor', 'visitor')
+                {source} IN ({chats})
+                AND TRIM(COALESCE({alias}.user_email, {alias}.sender_email, '')) = ''
+                AND TRIM(COALESCE({alias}.company, '')) = ''
+                AND LOWER(TRIM(COALESCE({alias}.user_name, {alias}.sender_name, ''))) IN ('', 'visitor', 'website visitor')
             )
         )
     """.strip()
 
 
-def chat_scope_params() -> tuple[Any, ...]:
-    return (CHAT_WIDGET_SOURCE, *CHAT_SOURCE_EQUIVALENTS)
+def chat_scope_params() -> tuple[str, ...]:
+    return (*FORM_SOURCES, *CHAT_SOURCE_EQUIVALENTS)
 
 
 def resolve_dashboard_scope(
-    connection: sqlite3.Connection,
     alias: str = "m",
-) -> tuple[str, tuple[Any, ...], str]:
-    where_sql = chat_scope_where(alias)
-    params = chat_scope_params()
-    total = connection.execute(
-        f"SELECT COUNT(*) AS total FROM messages {alias} WHERE {where_sql}",
-        params,
-    ).fetchone()["total"]
-    if int(total or 0) > 0:
-        return where_sql, params, "chat-scope"
-    logger.warning(
-        "Dashboard chat-scope returned zero rows | database_path=%s | fallback_scope=chat-source-only",
-        settings.database_path,
-    )
-    placeholders = ", ".join(["?"] * len(CHAT_SOURCE_EQUIVALENTS))
-    source_only = f"COALESCE(NULLIF(TRIM(LOWER({alias}.source)), ''), '') IN ({placeholders})"
-    return source_only, CHAT_SOURCE_EQUIVALENTS, "chat-source-only"
+) -> tuple[str, tuple[str, ...], str]:
+    return chat_scope_where(alias), chat_scope_params(), "chat-scope"
 
 
 def normalize_history_messages(value: Any) -> list[dict[str, str]]:
@@ -901,7 +954,6 @@ async def handle_inbox_submission(request: Request, background_tasks: Background
         "whatsapp_handoff": False,
     }
     thread: dict[str, Any] | None = None
-    related_messages: list[dict[str, Any]] = []
     saved = False
     message_id: int | None = None
     thread_id: int | None = None
@@ -951,12 +1003,6 @@ async def handle_inbox_submission(request: Request, background_tasks: Background
         bool(submission.messages),
         bool(submission.email),
         len(submission.message or ""),
-        extra={
-            "email": submission.email,
-            "company": submission.company,
-            "source": submission.source,
-            "message_preview": (submission.message or "")[:160],
-        },
     )
 
     reply_text = build_locale_fallback_reply(final_language)
@@ -975,6 +1021,16 @@ async def handle_inbox_submission(request: Request, background_tasks: Background
             }
         )
         engine = "input-fallback"
+        return JSONResponse({
+            "ok": True,
+            "analysis_engine": engine,
+            "reply": reply_text,
+            "message": build_message_payload(
+                submission, analysis, engine, reply_text, email_status, saved=False,
+            ),
+            "thread": None,
+            "related_messages": [],
+        })
     else:
         try:
             if is_chat_request:
@@ -1099,9 +1155,6 @@ async def handle_inbox_submission(request: Request, background_tasks: Background
                 ),
             )
             message_id = int(cursor.lastrowid)
-            saved = True
-            logger.info("Inbox SQLite save completed | message_id=%s | thread_id=%s", message_id, thread_id)
-
             try:
                 thread = refresh_thread_rollup(connection, thread_id, analysis)
                 thread_title = thread.get("thread_title")
@@ -1126,8 +1179,13 @@ async def handle_inbox_submission(request: Request, background_tasks: Background
                 }
                 thread_title = analysis.thread_title
 
+            # The notification task opens a separate connection. Closing this one
+            # without a commit would silently roll back both the thread and message.
+            connection.commit()
+            saved = True
+            logger.info("Inbox SQLite save committed | message_id=%s | thread_id=%s", message_id, thread_id)
+
             if background_tasks is not None:
-                related_messages = []
                 email_status = "pending"
                 background_tasks.add_task(
                     finalize_message_notification,
@@ -1170,10 +1228,10 @@ async def handle_inbox_submission(request: Request, background_tasks: Background
                 except Exception:
                     logger.exception("Updating email status in SQLite failed; response will continue")
     except Exception:
-        logger.exception("Inbox persistence failed; returning unsaved response payload")
-        saved = False
+        logger.exception("Inbox persistence or notification scheduling failed | saved=%s", saved)
+        if not saved:
+            message_id = thread_id = None
         email_status = "skipped" if email_status == "pending" else allowed_email_status(email_status)
-        related_messages = []
         thread = {
             "id": None,
             "thread_title": analysis.thread_title,
@@ -1206,8 +1264,9 @@ async def handle_inbox_submission(request: Request, background_tasks: Background
             "analysis_engine": engine,
             "reply": reply_text,
             "message": message_payload,
-            "thread": thread,
-            "related_messages": related_messages,
+            # Threads are shared by topic, not by visitor.
+            "thread": {**thread, "summary": analysis.summary} if thread else None,
+            "related_messages": [],
         }
     except Exception:
         logger.exception("Inbox response construction failed; returning emergency minimal payload")
@@ -1223,7 +1282,7 @@ async def handle_inbox_submission(request: Request, background_tasks: Background
                 "email_status": "skipped",
                 "saved": False,
             },
-            "thread": thread,
+            "thread": None,
             "related_messages": [],
         }
 
@@ -1252,31 +1311,66 @@ configured_origins = [
     if origin.strip()
 ]
 
-if cors_debug_all_origins:
-    cors_allow_origins = ["*"]
-    cors_allow_credentials = False
-    cors_allow_origin_regex = None
-else:
-    cors_allow_origins = list(dict.fromkeys([*(normalize_origin(origin) for origin in DEFAULT_CORS_ORIGINS), *configured_origins]))
-    cors_allow_credentials = True
-    cors_allow_origin_regex = allowed_origin_regex
+class DashboardAccess:
+    """Keep administration same-origin and private, including docs and future routes."""
 
-logger.info(
-    "CORS configured | origins=%s | origin_regex=%s | credentials=%s | headers=%s",
-    cors_allow_origins,
-    cors_allow_origin_regex or "none",
-    cors_allow_credentials,
-    CORS_ALLOW_HEADERS,
-)
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+        self.basic = HTTPBasic(auto_error=False)
+        self.public_chat = CORSMiddleware(
+            app,
+            allow_origins=["*"] if cors_debug_all_origins else [*DEFAULT_CORS_ORIGINS, *configured_origins],
+            allow_origin_regex=None if cors_debug_all_origins else allowed_origin_regex,
+            allow_credentials=False,
+            allow_methods=["POST"],
+            allow_headers=CORS_ALLOW_HEADERS,
+        )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=cors_allow_origins,
-    allow_origin_regex=cors_allow_origin_regex,
-    allow_credentials=cors_allow_credentials,
-    allow_methods=["*"],
-    allow_headers=CORS_ALLOW_HEADERS,
-)
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        path, method = scope["path"], scope["method"]
+        if path == "/api/inbox" and method in {"POST", "OPTIONS"}:
+            await self.public_chat(scope, receive, send)
+            return
+        if path == "/health" and method in {"GET", "HEAD"}:
+            await self.app(scope, receive, send)
+            return
+
+        async def private_send(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                headers["Cache-Control"] = "private, no-store"
+                headers["X-Robots-Tag"] = "noindex, nofollow"
+                headers["X-Frame-Options"] = "DENY"
+                headers["X-Content-Type-Options"] = "nosniff"
+                headers["Referrer-Policy"] = "no-referrer"
+            await send(message)
+
+        if not settings.dashboard_configured:
+            unavailable = JSONResponse({"detail": "Dashboard unavailable"}, status_code=503)
+            await unavailable(scope, receive, private_send)
+            return
+
+        try:
+            credentials = await self.basic(Request(scope))
+        except HTTPException:
+            credentials = None
+        user_ok = secrets.compare_digest(credentials.username if credentials else "", settings.dashboard_username)
+        password_ok = secrets.compare_digest(credentials.password if credentials else "", settings.dashboard_password)
+        if not (user_ok and password_ok):
+            unauthorized = JSONResponse(
+                {"detail": "Authentication required"},
+                status_code=401,
+                headers={"WWW-Authenticate": 'Basic realm="Portfolio Dashboard"'},
+            )
+            await unauthorized(scope, receive, private_send)
+            return
+        await self.app(scope, receive, private_send)
+
+
+app.add_middleware(DashboardAccess)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
@@ -1303,44 +1397,6 @@ def ensure_columns(connection: sqlite3.Connection, table_name: str, columns: dic
     for column_name, definition in columns.items():
         if column_name not in current:
             connection.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {definition}")
-
-
-def backfill_chat_sources(connection: sqlite3.Connection) -> int:
-    cursor = connection.execute(
-        """
-        UPDATE messages
-        SET source = ?
-        WHERE (
-            COALESCE(NULLIF(TRIM(LOWER(source)), ''), '') IN ('portfolio-vercel', 'portfolio-form', 'contact-form', 'contact')
-            OR (
-                COALESCE(NULLIF(TRIM(LOWER(source)), ''), '') NOT IN (
-                    'portfolio-chat-widget',
-                    'portfolio-chat',
-                    'chat-widget',
-                    'portfolio-chatwidget',
-                    'portfolio-widget-chat'
-                )
-                AND (
-                    COALESCE(NULLIF(TRIM(LOWER(analysis_engine)), ''), '') LIKE 'chat-%'
-                    OR COALESCE(NULLIF(TRIM(chat_intent), ''), '') <> ''
-                    OR COALESCE(whatsapp_handoff, 0) = 1
-                    OR response_latency_ms IS NOT NULL
-                    OR (
-                        COALESCE(NULLIF(TRIM(LOWER(source)), ''), '') IN ('portfolio-vercel', 'portfolio-form', 'contact-form')
-                        AND COALESCE(NULLIF(TRIM(user_email), ''), '') = ''
-                        AND COALESCE(NULLIF(TRIM(company), ''), '') = ''
-                        AND COALESCE(NULLIF(TRIM(LOWER(user_name)), ''), '') IN ('', 'website visitor', 'visitor')
-                    )
-                )
-            )
-        )
-        """,
-        (CHAT_WIDGET_SOURCE,),
-    )
-    updated = int(cursor.rowcount or 0)
-    if updated > 0:
-        logger.info("Backfilled chat source for legacy rows | updated=%s", updated)
-    return updated
 
 
 def init_db() -> None:
@@ -1472,12 +1528,13 @@ def init_db() -> None:
         connection.execute("CREATE INDEX IF NOT EXISTS idx_messages_source ON messages(source)")
         connection.execute("CREATE INDEX IF NOT EXISTS idx_messages_analysis_engine ON messages(analysis_engine)")
         connection.execute("CREATE INDEX IF NOT EXISTS idx_threads_theme_slug ON threads(theme_slug)")
-        backfill_chat_sources(connection)
         connection.commit()
 
 
 @app.on_event("startup")
 def on_startup() -> None:
+    if not settings.dashboard_configured:
+        logger.warning("Dashboard locked: configure DASHBOARD_USERNAME and DASHBOARD_PASSWORD on the API server.")
     settings.database_path.parent.mkdir(parents=True, exist_ok=True)
     logger.info(
         "SQLite startup path resolved | database_path=%s | render_disk_root=%s",
@@ -1521,9 +1578,12 @@ def build_tools_intent_reply(
         )
     )
 
+    if tooling_key not in {None, "current_tools"} and not developer_question:
+        return base_fact
+
     if language == "es":
         stack_line = (
-            "En entrega digital practica tambien trabaja con Next.js, FastAPI, Vercel, Render, "
+            "En proyectos personales se apoya en IA para crear soluciones con Next.js, FastAPI, Vercel, Render, "
             "Excel, dashboards, Google Apps Script y copilotos de IA."
         )
         developer_line = (
@@ -1541,7 +1601,7 @@ def build_tools_intent_reply(
         return f"{base_fact} {stack_line} {intent_tail}"
 
     stack_line = (
-        "In practical digital delivery, he also works with Next.js, FastAPI, Vercel, Render, "
+        "For personal projects he uses AI to help build solutions with Next.js, FastAPI, Vercel, Render, "
         "Excel, dashboards, Google Apps Script, and AI copilots."
     )
     developer_line = (
@@ -1559,17 +1619,58 @@ def build_tools_intent_reply(
     return f"{base_fact} {stack_line} {intent_tail}"
 
 
+def supplier_case_reply(submission: InboxSubmission, text: str, language: str) -> str | None:
+    if detect_whatsapp_request(text) or re.search(r"\b(contact\w*|hablar con carlos|talk to carlos|email|correo)\b", text):
+        return None
+
+    named = "supplier support" in text or SUPPLIER_CASE in text
+    procurement_project = (
+        any(term in text for term in ("ariba", "s/4hana", "procurement", "p2p", "compras"))
+        and any(term in text for term in ("proyecto", "project", "caso practico", "case study", "articulo", "article"))
+    )
+    # Only use the last assistant reply as context, not an earlier project in the thread.
+    previous = next((m.get("content", "") for m in reversed(submission.messages or []) if m.get("role") == "assistant"), "")
+    follow_up = SUPPLIER_CASE in previous or (
+        SUPPLIER_TITLE in previous and any(term in text for term in ("el primero", "first one", "first project", "el de compras"))
+    )
+    if not (named or procurement_project or follow_up):
+        return None
+
+    section = "overview"
+    if any(term in text for term in ("indicador", "mide", "metric", "kpi", "dashboard", "panel", "measure", "track", "porcentaje", "fuera de", "outside")):
+        section = "metrics"
+    elif any(term in text for term in ("desarroll", "diseno", "constru", "built", "build", "codigo", "code", "copilot", "draw.io", "tecnolog", "technolog", "flujograma")):
+        section = "design"
+    elif any(term in text for term in ("formacion", "prevenir", "training", "siguiente paso", "next step")):
+        section = "training"
+    elif any(term in text for term in ("integra", "automat", "conect", "connect", "oficial", "official", "palladium", "implant", "funciona", "how does", "personal")):
+        section = "scope"
+    elif not (named or procurement_project) and not any(term in text for term in ("el primero", "first one", "first project", "el de compras", "resum", "summar", "enlace", "link")):
+        return None
+
+    return f"{SUPPLIER_FACTS[language][section]}\n\nhttps://carlossm.com/{language}/blog/{SUPPLIER_CASE}"
+
+
 def maybe_build_profile_grounded_analysis(submission: InboxSubmission) -> MessageAnalysis | None:
     normalized_text = normalize_match_text(submission.message or "")
     topic = detect_profile_grounding_topic(normalized_text)
     language = normalize_locale_value(submission.locale) or detect_language(submission.message or "")
 
+    case_reply = supplier_case_reply(submission, normalized_text, language)
+    if case_reply:
+        topic = SUPPLIER_CASE
+        reply_text = case_reply
+    elif topic:
+        if topic == "previous-experience" and "rpc" in normalized_text:
+            reply_text = build_previous_experience_reply(language, before_rpc=True)
+        else:
+            reply_text = build_grounded_profile_reply(language, topic)
     if topic:
-        reply_text = build_grounded_profile_reply(language, topic)
         if not reply_text:
             return None
 
         topic_meta = {
+            SUPPLIER_CASE: (SUPPLIER_CASE, "Projects", SUPPLIER_TITLE),
             "name": ("name", "Name", "Name question"),
             "current-role": ("current-role", "Current Role", "Current role question"),
             "education": ("education", "Education", "Education question"),
@@ -1605,7 +1706,6 @@ def maybe_build_profile_grounded_analysis(submission: InboxSubmission) -> Messag
                 "coupa": "Coupa question",
                 "qlik-sense": "Qlik Sense question",
                 "salesforce": "Salesforce question",
-                "endesa_tools": "Endesa tools question",
             }.get(tooling_key, "Tools question" if not developer_question else "Developer positioning question")
             summary = clean_text(submission.message or thread_title, 220, thread_title)
             return MessageAnalysis(
@@ -1922,7 +2022,7 @@ def detect_profile_grounding_topic(normalized_text: str) -> str | None:
         "where does carlos work", "what company does he work for", "empresa actual", "donde trabaja",
         "donde trabaja actualmente", "donde trabaja ahora", "trabaja actualmente", "en que empresa", "current role",
         "trabajo actual", "en que trabajas", "en que trabaja", "y en que trabaja", "a que te dedicas",
-        "a que se dedica", "en que trabajas ahora", "en que trabaja ahora", "rpc", "retail performance company",
+        "a que se dedica", "en que trabajas ahora", "en que trabaja ahora", "palladium", "puesto actual", "current position",
         "what do you do now", "where do you work now", "trabajo actual de carlos",
     }
     education_terms = {
@@ -1938,8 +2038,14 @@ def detect_profile_grounding_topic(normalized_text: str) -> str | None:
         "que experiencia tienes", "que hacias antes", "que hacias antes de rpc", "antes de rpc",
         "antes de trabajar en rpc", "antes de rpc?", "trabajos anteriores", "trayectoria previa",
     }
-    if "antes" in normalized_text and "rpc" in normalized_text:
+    if any(term in normalized_text for term in (
+        "antes de palladium", "before palladium", "antes de rpc", "antes de trabajar en rpc", "before rpc",
+    )):
         return "previous-experience"
+    if "rpc" in normalized_text or "retail performance company" in normalized_text:
+        return None
+    if "palladium" in normalized_text and any(term in normalized_text for term in ("tools", "herramientas", "ariba", "p2p", "sap mm", "s/4hana")):
+        return None
     if any(term in normalized_text for term in name_terms):
         return "name"
     if any(term in normalized_text for term in previous_experience_terms):
@@ -1975,6 +2081,12 @@ def detect_tooling_key(normalized_text: str) -> str | None:
 
     if detect_whatsapp_request(normalized_text) or detect_direct_contact_request(normalized_text):
         return None
+    if "rpc" in normalized_text or "retail performance company" in normalized_text:
+        return None
+    if any(term in normalized_text for term in ("ariba", "s/4hana", "sap mm", "p2p", "procure-to-pay", "procure to pay")):
+        return "sap"
+    if "palladium" in normalized_text and ("tools" in normalized_text or "herramientas" in normalized_text):
+        return "current_tools"
     if "herramient" in normalized_text and "digital" in normalized_text:
         return "current_tools"
     if "tools" in normalized_text and "digital" in normalized_text:
@@ -1996,7 +2108,7 @@ def detect_tooling_key(normalized_text: str) -> str | None:
     if "excel" in normalized_text:
         return "excel"
     if "endesa" in normalized_text and ("herramient" in normalized_text or "tool" in normalized_text or "software" in normalized_text):
-        return "endesa_tools"
+        return "salesforce"
     if any(term in normalized_text for term in previous_markers):
         return "previous_tools"
     if any(term in normalized_text for term in current_markers):
@@ -2007,6 +2119,12 @@ def detect_tooling_key(normalized_text: str) -> str | None:
 def detect_chat_topic(normalized_text: str) -> str:
     if detect_summary_request(normalized_text):
         return "summary"
+    # A profile prompt also mentions business support. Its subject takes
+    # precedence over individual job keywords in the rest of the question.
+    if "type of role or team" in normalized_text or "tipo de rol o equipo" in normalized_text:
+        return "role-fit"
+    if normalized_text.startswith(("tell me about carlos' professional profile", "cuentame el perfil profesional de carlos")):
+        return "profile"
     if detect_role_focus(normalized_text):
         return "role-fit"
     if detect_whatsapp_request(normalized_text):
@@ -2390,17 +2508,7 @@ def build_contact_reply(language: str, normalized_text: str, tail: str) -> str:
 
 
 def build_summary_reply(language: str) -> str:
-    if language == "es":
-        return (
-            "Resumen rapido: Carlos tiene un perfil orientado a operaciones, reporting, soporte a procesos y mejora de workflows digitales, "
-            "con un enfoque muy practico de negocio.\n\n"
-            "Si quieres, te lo adapto a un puesto concreto, a experiencia previa o a herramientas."
-        )
-    return (
-        "Quick summary: Carlos has a profile centered on operations, reporting, process support, and digital workflow improvement, "
-        "with a very practical business focus.\n\n"
-        "If you want, I can adapt it to a specific role, previous experience, or tools."
-    )
+    return PROFILE_SUMMARY[language]
 
 
 def build_role_fit_reply(language: str, role_key: str | None) -> str:
@@ -2435,26 +2543,9 @@ def build_guided_options(language: str, intent: str) -> str:
 
 def build_projects_reply(language: str) -> str:
     entries = PROJECT_SPOTLIGHTS.get(language, PROJECT_SPOTLIGHTS["en"])
-    if language == "es":
-        body = "\n".join(
-            f"- {item['title']} - {item['summary']} {item['value']}"
-            for item in entries[:3]
-        )
-        return (
-            "Estos son los proyectos mas relevantes:\n"
-            + body
-            + "\n\nSi quieres, puedo resumir uno de ellos con mas detalle o decirte cual aporta mas en operaciones, datos o IA practica."
-        )
-
-    body = "\n".join(
-        f"- {item['title']} - {item['summary']} {item['value']}"
-        for item in entries[:3]
-    )
-    return (
-        "These are the most relevant projects:\n"
-        + body
-        + "\n\nIf you want, I can expand on one of them or tell you which one is most relevant for operations, data, or practical AI."
-    )
+    intro = SUPPLIER_FACTS[language]["overview"]
+    other = "Otros proyectos de Carlos:" if language == "es" else "Other projects by Carlos:"
+    return f"{intro}\n\n{other}\n" + "\n".join(f"- {item['title']}: {item['summary']}" for item in entries)
 
 
 def build_education_reply(language: str) -> str:
@@ -2474,8 +2565,10 @@ def build_education_reply(language: str) -> str:
     )
 
 
-def build_previous_experience_reply(language: str) -> str:
+def build_previous_experience_reply(language: str, *, before_rpc: bool = False) -> str:
     facts = PORTFOLIO_ROLE_FACTS.get(language, PORTFOLIO_ROLE_FACTS["en"])["previous_experience"]
+    if before_rpc:
+        facts = [fact for fact in facts if fact != RPC_ROLE[language]]
     if language == "es":
         body = "\n".join(f"- {item}" for item in facts)
         return (
@@ -2542,8 +2635,8 @@ def build_static_chat_reply(
             "current-role": build_current_role_reply("en") + "\n\n" + tail,
             "education": build_education_reply("en") + "\n\n" + tail,
             "previous-experience": build_previous_experience_reply("en") + "\n\n" + tail,
-            "profile": "Carlos' profile combines operations, data visibility, digital workflows, and practical AI use. He currently works at The Retail Performance Company (RPC), where his focus is on process coordination, reporting, SAP-related support, and helping teams work with more structure and clarity.\n\n" + tail,
-            "experience": "Carlos currently works at The Retail Performance Company (RPC) since November 2025. His recent experience is centered on purchasing operations across Spain and Portugal, KPI monitoring, supplier governance, procurement compliance, SAP/Coupa support, and workflow optimization in a BMW-related corporate environment. His broader background also includes back-office operations, documentation validation, public procurement support, banking operations, and technical support operations.\n\n" + tail,
+            "profile": PROFILE_SUMMARY["en"],
+            "experience": CURRENT_ROLE["en"] + "\n\n" + RPC_ROLE["en"],
             "reporting": "Carlos has experience with reporting focused on KPI tracking, process visibility, dashboard support, and business decision support in corporate environments.\n\n" + tail,
             "profile-balance": "Carlos' profile combines both business and data. He works with reporting, KPIs, dashboards, and operational workflows, while also bringing a practical digital foundation that connects the operational, analytical, and business sides.\n\n" + tail,
             "automotive": "Yes, his recent experience is linked to the automotive environment through The Retail Performance Company (RPC), in a corporate context associated with BMW.\n\n" + tail,
@@ -2560,8 +2653,8 @@ def build_static_chat_reply(
             "current-role": build_current_role_reply("es") + "\n\n" + tail,
             "education": build_education_reply("es") + "\n\n" + tail,
             "previous-experience": build_previous_experience_reply("es") + "\n\n" + tail,
-            "profile": "El perfil de Carlos combina operaciones, visibilidad de datos, workflows digitales e IA practica. Actualmente trabaja en The Retail Performance Company (RPC), donde sus puntos mas fuertes estan en coordinacion de procesos, reporting, soporte relacionado con SAP y apoyo a equipos con mas estructura y claridad.\n\n" + tail,
-            "experience": "Carlos trabaja actualmente en The Retail Performance Company (RPC) desde noviembre de 2025. Su experiencia reciente se centra en operaciones de purchasing en Espana y Portugal, seguimiento de KPI, supplier governance, procurement compliance, soporte en SAP/Coupa y optimizacion de workflows en un entorno corporativo vinculado a BMW. Su trayectoria tambien incluye back office, validacion documental, contratacion publica, operaciones bancarias y soporte tecnico-operativo.\n\n" + tail,
+            "profile": PROFILE_SUMMARY["es"],
+            "experience": CURRENT_ROLE["es"] + "\n\n" + RPC_ROLE["es"],
             "reporting": "Carlos tiene experiencia con reporting orientado a seguimiento de KPIs, visibilidad de procesos, dashboards y apoyo a la toma de decisiones en entornos corporativos.\n\n" + tail,
             "profile-balance": "Su perfil combina negocio y datos. Trabaja con reporting, KPIs, dashboards y procesos operativos, pero tambien conecta la parte analitica con la operativa y la de negocio.\n\n" + tail,
             "automotive": "Si, su experiencia reciente esta vinculada al entorno de automocion a traves de The Retail Performance Company (RPC), en un contexto corporativo asociado a BMW.\n\n" + tail,
@@ -2620,7 +2713,7 @@ Los resumenes, CTAs y siguientes pasos deben salir tambien en espanol.
 
 Eres el asistente del portfolio de Carlos San Miguel.
 Debes sonar profesional, claro y recruiter-friendly.
-Situa a Carlos en operaciones, datos, workflows digitales e IA practica.
+Presenta a Carlos desde compras, operaciones, SAP, análisis de datos, mejora de procesos e IA práctica.
 No inventes experiencia ni exageres seniority.
 Habla siempre en positivo y centrado en valor real. No definas el perfil por negacion.
 Adapta la respuesta a esta intencion: {intent}.
@@ -2747,6 +2840,10 @@ def generate_chat_reply(submission: InboxSubmission, analysis: MessageAnalysis, 
     normalized = normalize_match_text(submission.message)
     intent = detect_chat_intent(normalized)
     topic = detect_chat_topic(normalized)
+    if analysis.theme_slug == SUPPLIER_CASE:
+        topic = "projects"
+    elif analysis.theme_slug in {"current-role", "education", "previous-experience", "specific-experience"}:
+        topic = analysis.theme_slug
     role_key = detect_role_focus(normalized)
     contact_ready = detect_contact_readiness(normalized)
     guided_mode = needs_guided_next_step(normalized, topic)
@@ -2774,6 +2871,10 @@ def generate_chat_reply(submission: InboxSubmission, analysis: MessageAnalysis, 
         "feedback_reason": feedback_reason,
         "whatsapp_handoff": whatsapp_offer,
     }
+
+    if analysis.theme_slug == SUPPLIER_CASE:
+        meta.update(reply_type="grounded", whatsapp_handoff=False)
+        return analysis.reply_text, "chat-grounded-supplier-support", meta
 
     if analysis.theme_slug in {"name", "current-role", "education", "previous-experience", "specific-experience", "tools"} and analysis.reply_text:
         grounded_path = f"chat-grounded-{analysis.theme_slug}"
@@ -2903,7 +3004,7 @@ def openai_analysis(submission: InboxSubmission) -> tuple[MessageAnalysis, str]:
     }
 
     prompt = f"""
-Analyze this inbound portfolio message for a corporate professional focused on operations, reporting, process support, digital workflows, and practical AI. Carlos currently works at The Retail Performance Company (RPC) since November 2025.
+Analyze this inbound portfolio message. {PROFILE_SUMMARY["en"]} {CURRENT_ROLE["en"]}
 
 Rules:
 - Detect whether the message language is Spanish or English.
@@ -3324,7 +3425,7 @@ def serialize_message(row: sqlite3.Row) -> dict[str, Any]:
 
 def recent_messages(limit: int = 12) -> list[dict[str, Any]]:
     with closing(get_connection()) as connection:
-        where_sql, where_params, scope_mode = resolve_dashboard_scope(connection, "m")
+        where_sql, where_params, scope_mode = resolve_dashboard_scope()
         rows = connection.execute(
             f"""
             SELECT
@@ -3348,6 +3449,8 @@ def recent_messages(limit: int = 12) -> list[dict[str, Any]]:
                 m.reply_text,
                 m.thread_summary,
                 m.email_status,
+                m.conversation_goal,
+                m.whatsapp_handoff,
                 m.created_at
             FROM messages m
             JOIN threads t ON t.id = m.thread_id
@@ -3402,7 +3505,7 @@ def thread_rows(limit: int = 20) -> list[dict[str, Any]]:
 
 def aggregate_counts(connection: sqlite3.Connection, column_name: str, fallback: str = "unknown") -> dict[str, int]:
     column_name = validate_dashboard_column(column_name)
-    where_sql, where_params, _ = resolve_dashboard_scope(connection, "m")
+    where_sql, where_params, _ = resolve_dashboard_scope()
     rows = connection.execute(
         f"""
         SELECT COALESCE(NULLIF(TRIM({column_name}), ''), ?) AS label, COUNT(*) AS total
@@ -3437,7 +3540,7 @@ def aggregate_counts_for_source(
 
 
 def all_messages_for_export(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    where_sql, where_params, _ = resolve_dashboard_scope(connection, "m")
+    where_sql, where_params, _ = resolve_dashboard_scope()
     rows = connection.execute(
         f"""
         SELECT
@@ -3524,7 +3627,7 @@ def dashboard_chart_metrics(connection: sqlite3.Connection) -> dict[str, Any]:
 
 
 def dashboard_message_metrics(connection: sqlite3.Connection) -> dict[str, Any]:
-    where_sql, where_params, scope_mode = resolve_dashboard_scope(connection, "m")
+    where_sql, where_params, scope_mode = resolve_dashboard_scope()
     total_messages = connection.execute(
         f"SELECT COUNT(*) AS total FROM messages m WHERE {where_sql}",
         where_params,
@@ -3702,7 +3805,7 @@ def dashboard_message_metrics(connection: sqlite3.Connection) -> dict[str, Any]:
 
 
 def dashboard_chat_analytics(connection: sqlite3.Connection) -> dict[str, Any]:
-    where_sql, where_params, scope_mode = resolve_dashboard_scope(connection, "m")
+    where_sql, where_params, scope_mode = resolve_dashboard_scope()
 
     def section_bucket(goal_value: Any) -> str:
         goal = str(goal_value or "").strip().lower()
@@ -3834,7 +3937,7 @@ def dashboard_chat_analytics(connection: sqlite3.Connection) -> dict[str, Any]:
 def dashboard_chat_debug(connection: sqlite3.Connection) -> dict[str, Any]:
     strict_where = chat_scope_where("m")
     strict_params = chat_scope_params()
-    resolved_where, resolved_params, scope_mode = resolve_dashboard_scope(connection, "m")
+    resolved_where, resolved_params, scope_mode = resolve_dashboard_scope()
 
     total_messages = int(
         connection.execute("SELECT COUNT(*) AS total FROM messages").fetchone()["total"] or 0
@@ -4033,10 +4136,11 @@ def fetch_ga4_analytics() -> dict[str, Any]:
             property_name,
             auth_mode,
         )
+        # Today is included in each of the reporting windows.
         totals = client.run_report(
             RunReportRequest(
                 property=property_name,
-                date_ranges=[DateRange(start_date="30daysAgo", end_date="today")],
+                date_ranges=[DateRange(start_date="29daysAgo", end_date="today")],
                 metrics=[Metric(name="totalUsers"), Metric(name="sessions"), Metric(name="screenPageViews"), Metric(name="engagedSessions")],
             )
         )
@@ -4044,7 +4148,7 @@ def fetch_ga4_analytics() -> dict[str, Any]:
         top_pages_report = client.run_report(
             RunReportRequest(
                 property=property_name,
-                date_ranges=[DateRange(start_date="30daysAgo", end_date="today")],
+                date_ranges=[DateRange(start_date="29daysAgo", end_date="today")],
                 dimensions=[Dimension(name="pagePath")],
                 metrics=[Metric(name="screenPageViews")],
                 limit=5,
@@ -4053,7 +4157,7 @@ def fetch_ga4_analytics() -> dict[str, Any]:
         trend_report = client.run_report(
             RunReportRequest(
                 property=property_name,
-                date_ranges=[DateRange(start_date="14daysAgo", end_date="today")],
+                date_ranges=[DateRange(start_date="13daysAgo", end_date="today")],
                 dimensions=[Dimension(name="date")],
                 metrics=[Metric(name="totalUsers"), Metric(name="sessions")],
             )
@@ -4061,7 +4165,7 @@ def fetch_ga4_analytics() -> dict[str, Any]:
         channels_report = client.run_report(
             RunReportRequest(
                 property=property_name,
-                date_ranges=[DateRange(start_date="30daysAgo", end_date="today")],
+                date_ranges=[DateRange(start_date="29daysAgo", end_date="today")],
                 dimensions=[Dimension(name="sessionDefaultChannelGroup")],
                 metrics=[Metric(name="sessions")],
                 limit=6,
@@ -4070,7 +4174,7 @@ def fetch_ga4_analytics() -> dict[str, Any]:
         countries_report = client.run_report(
             RunReportRequest(
                 property=property_name,
-                date_ranges=[DateRange(start_date="7daysAgo", end_date="today")],
+                date_ranges=[DateRange(start_date="6daysAgo", end_date="today")],
                 dimensions=[Dimension(name="country")],
                 metrics=[Metric(name="activeUsers")],
                 limit=8,
@@ -4093,7 +4197,10 @@ def fetch_ga4_analytics() -> dict[str, Any]:
                 "engaged_sessions": int(totals_row[3].value) if len(totals_row) > 3 else 0,
             },
             "top_pages": [{"page": row.dimension_values[0].value or "/", "page_views": int(row.metric_values[0].value)} for row in top_pages_report.rows],
-            "time_series": [{"day": row.dimension_values[0].value, "users": int(row.metric_values[0].value), "sessions": int(row.metric_values[1].value)} for row in trend_report.rows],
+            "time_series": [
+                {"day": row.dimension_values[0].value, "users": int(row.metric_values[0].value), "sessions": int(row.metric_values[1].value)}
+                for row in sorted(trend_report.rows, key=lambda row: row.dimension_values[0].value)
+            ],
             "traffic_sources": [{"channel": row.dimension_values[0].value or "Unknown", "sessions": int(row.metric_values[0].value)} for row in channels_report.rows],
             "countries_period_label": "Last 7 days",
             "countries": [
@@ -4175,12 +4282,7 @@ def json_no_store(payload: Any, status_code: int = 200) -> JSONResponse:
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request) -> HTMLResponse:
-    context = build_shell_context(request)
-    try:
-        return templates.TemplateResponse("dashboard.html", context)
-    except Exception:
-        logger.exception("Root dashboard route failed to render full context; serving minimal fallback context")
-        return templates.TemplateResponse("dashboard.html", context)
+    return templates.TemplateResponse(request, "dashboard.html", build_shell_context(request))
 
 
 @app.get("/dashboard")
@@ -4192,7 +4294,7 @@ async def dashboard() -> RedirectResponse:
 async def list_messages(limit: int = Query(default=12, ge=1, le=100)) -> JSONResponse:
     items = recent_messages(limit)
     with closing(get_connection()) as connection:
-        where_sql, where_params, scope_mode = resolve_dashboard_scope(connection, "m")
+        where_sql, where_params, scope_mode = resolve_dashboard_scope()
         total_messages = connection.execute(
             f"SELECT COUNT(*) AS total FROM messages m WHERE {where_sql}",
             where_params,
@@ -4532,8 +4634,13 @@ async def debug_email() -> JSONResponse:
     return JSONResponse(smtp_diagnostics())
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def healthcheck() -> JSONResponse:
+    return json_no_store({"status": "ok", "timestamp": utc_now()})
+
+
+@app.get("/api/debug/health")
+async def admin_healthcheck() -> JSONResponse:
     smtp_info = smtp_diagnostics()
     return JSONResponse(
         {

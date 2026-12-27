@@ -2,27 +2,36 @@
 
 :root {
   color-scheme: dark;
-  --background: #060816;
-  --background-soft: #0b1020;
-  --panel: rgba(10, 14, 29, 0.78);
-  --panel-strong: rgba(11, 16, 32, 0.92);
-  --panel-border: rgba(148, 163, 184, 0.14);
-  --panel-border-strong: rgba(148, 163, 184, 0.24);
-  --text: #f7f9fc;
-  --text-muted: rgba(226, 232, 240, 0.72);
-  --shadow-premium: 0 32px 90px -42px rgba(2, 6, 23, 0.85);
+  --background: #0c0e1f;
+  --surface: #181b2d;
+  --surface-raised: #222638;
+  --primary: #e7c583;
+  --secondary: #b6c8ce;
+  --accent: #f5dfb1;
+  --text: #faf7ef;
+  --text-muted: #c1c3ce;
+  --border: #393b4b;
+  --hover: #ffebc2;
+  --focus: #ffe2a6;
+  --success: #81d8b5;
+  --warning: #ffbf78;
+  --error: #ffa89d;
+  --shadow-premium: 0 18px 48px -36px rgb(0 0 0 / 65%);
+  --display: Georgia, Cambria, "Times New Roman", serif;
 }
 
-html.dark {
-  color-scheme: dark;
+@theme inline {
+  --color-brand: var(--primary);
+  --color-ink: var(--background);
+  --color-champagne: var(--accent);
+  --color-surface: var(--surface);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
 }
 
 html {
-  background:
-    radial-gradient(circle at top, rgba(71, 114, 208, 0.1), transparent 28%),
-    radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.08), transparent 24%),
-    radial-gradient(circle at 85% 18%, rgba(99, 102, 241, 0.08), transparent 20%),
-    linear-gradient(180deg, #060816 0%, #050712 42%, #04050d 100%);
+  background: var(--background);
   scroll-behavior: smooth;
 }
 
@@ -30,27 +39,40 @@ body {
   min-height: 100vh;
   font-family: var(--font-manrope), "Segoe UI", sans-serif;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 12%),
-    radial-gradient(circle at top, rgba(255, 255, 255, 0.05), transparent 30%);
+    radial-gradient(ellipse at 82% 18rem, color-mix(in srgb, var(--primary) 10%, transparent), transparent 36rem),
+    linear-gradient(160deg, var(--surface) 0, var(--background) 56rem);
   color: var(--text);
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-space-grotesk), "Segoe UI", sans-serif;
+  text-wrap: balance;
+}
+
+h1, h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  color: var(--text);
 }
 
 * {
-  border-color: var(--panel-border);
+  border-color: var(--border);
 }
 
 ::selection {
-  background: rgba(191, 219, 254, 0.24);
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--background);
+}
+
+:is(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+select option {
+  background: var(--surface);
+  color: var(--text);
 }
 
 a,
@@ -74,45 +96,28 @@ select {
   padding-inline: 1.5rem;
 }
 
-.section-shell {
-  border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(15, 23, 42, 0.76), rgba(7, 10, 20, 0.88)),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.04), transparent 55%);
-  box-shadow: var(--shadow-premium);
-  backdrop-filter: blur(14px);
-}
-
-.section-shell-muted {
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  background:
-    linear-gradient(180deg, rgba(7, 10, 20, 0.68), rgba(5, 7, 15, 0.82)),
-    radial-gradient(circle at top left, rgba(191, 219, 254, 0.06), transparent 30%);
-  box-shadow: 0 24px 70px -44px rgba(2, 6, 23, 0.95);
-  backdrop-filter: blur(12px);
-}
-
-.card-surface {
-  border: 1px solid var(--panel-border);
-  background:
-    linear-gradient(180deg, rgba(14, 18, 34, 0.88), rgba(8, 11, 22, 0.96)),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.04), transparent 55%);
-  box-shadow: 0 26px 80px -46px rgba(2, 6, 23, 0.88);
-  backdrop-filter: blur(14px);
-}
-
+.section-shell,
+.card-surface,
+.section-shell-muted,
 .card-surface-soft {
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  background:
-    linear-gradient(180deg, rgba(11, 16, 32, 0.72), rgba(7, 10, 20, 0.92)),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.035), transparent 60%);
-  box-shadow: 0 22px 65px -42px rgba(2, 6, 23, 0.9);
-  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-premium);
+}
+
+.section-shell,
+.card-surface {
+  background: linear-gradient(135deg, var(--surface-raised), var(--surface) 65%);
+}
+
+.card-surface:hover,
+.card-surface-soft:hover {
+  border-color: color-mix(in srgb, var(--primary) 52%, var(--border));
 }
 
 .eyebrow-label {
-  color: rgba(191, 219, 254, 0.82);
-  letter-spacing: 0.26em;
+  color: var(--primary);
+  letter-spacing: 0.19em;
 }
 
 .text-muted {
@@ -120,33 +125,58 @@ select {
 }
 
 .button-primary {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(135deg, #f8fafc, #cbd5e1);
-  color: #020617;
-  box-shadow: 0 16px 40px -24px rgba(226, 232, 240, 0.55);
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--background);
 }
 
 .button-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 22px 50px -22px rgba(226, 232, 240, 0.62);
+  background: var(--hover);
 }
 
-.button-secondary {
-  border: 1px solid rgba(226, 232, 240, 0.14);
-  background: rgba(255, 255, 255, 0.03);
-  color: #e5eefb;
+.button-secondary,
+.pill-chip {
+  border: 1px solid color-mix(in srgb, var(--text) 20%, var(--surface));
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
 .button-secondary:hover {
-  border-color: rgba(226, 232, 240, 0.28);
-  background: rgba(255, 255, 255, 0.06);
-  transform: translateY(-1px);
+  border-color: var(--primary);
+  color: var(--hover);
 }
 
-.pill-chip {
-  border: 1px solid rgba(226, 232, 240, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(226, 232, 240, 0.82);
+.hero-title {
+  font-size: clamp(2.15rem, 3.9vw, 3.45rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.portrait-frame {
+  position: relative;
+  padding: 0.45rem;
+  border: 1px solid var(--primary);
+  background: var(--background);
+  box-shadow: var(--shadow-premium);
+}
+
+.chat-panel {
+  background: linear-gradient(160deg, var(--surface-raised), var(--background) 60%);
+  box-shadow: 0 18px 70px rgb(0 0 0 / 45%);
+  height: min(78dvh, 42rem, calc(100dvh - 7rem));
+}
+
+.chat-question {
+  background: color-mix(in srgb, var(--primary) 17%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--surface));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 @keyframes fade-up {
@@ -185,7 +215,7 @@ select {
   --tw-prose-body: #ffffff;
   --tw-prose-headings: #ffffff;
   --tw-prose-lead: #ffffff;
-  --tw-prose-links: #93c5fd;
+  --tw-prose-links: var(--primary);
   --tw-prose-bold: #ffffff;
   --tw-prose-counters: #ffffff;
   --tw-prose-bullets: #ffffff;
@@ -204,17 +234,17 @@ select {
   --tw-prose-body: #ffffff;
   --tw-prose-headings: #ffffff;
   --tw-prose-lead: #ffffff;
-  --tw-prose-links: #93c5fd;
+  --tw-prose-links: var(--primary);
   --tw-prose-bold: #ffffff;
 }
 
 .prose-custom {
   line-height: 1.8;
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .dark .prose-custom {
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom h1,
@@ -224,10 +254,12 @@ select {
   margin-top: 2rem;
   margin-bottom: 0.75rem;
   font-weight: 600;
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom h2 {
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  line-height: 1.25;
   margin-top: 3rem;
   padding-top: 1.25rem;
   border-top: 1px solid rgba(148, 163, 184, 0.16);
@@ -243,24 +275,24 @@ select {
 .dark .prose-custom h2,
 .dark .prose-custom h3,
 .dark .prose-custom h4 {
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom p {
   margin: 1rem 0;
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
   line-height: 1.8;
 }
 
 .dark .prose-custom p {
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom ul,
 .prose-custom ol {
   margin: 1rem 0;
   padding-left: 1.1rem;
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom ul {
@@ -270,12 +302,12 @@ select {
 
 .dark .prose-custom ul,
 .dark .prose-custom ol {
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom li {
   margin: 0.6rem 0;
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom ul > li {
@@ -288,38 +320,38 @@ select {
   position: absolute;
   left: 0;
   top: 0.05rem;
-  color: rgb(147 197 253);
+  color: var(--primary);
   font-weight: 700;
 }
 
 .prose-custom blockquote {
   margin: 1.25rem 0;
-  border-left: 4px solid rgba(191, 219, 254, 0.35);
+  border-left: 4px solid var(--primary);
   padding-left: 1rem;
-  color: rgb(229 229 229) !important;
+  color: var(--text-muted) !important;
 }
 
 .dark .prose-custom blockquote {
-  border-left-color: rgba(191, 219, 254, 0.35);
-  color: rgb(229 229 229) !important;
+  border-left-color: var(--primary);
+  color: var(--text-muted) !important;
 }
 
 .prose-custom a {
-  color: rgb(147 197 253) !important;
+  color: var(--primary) !important;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .prose-custom a:hover {
-  color: rgb(191 219 254) !important;
+  color: var(--accent) !important;
 }
 
 .prose-custom strong {
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .dark .prose-custom strong {
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom hr {
@@ -332,20 +364,18 @@ select {
   border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 1rem;
   padding: 1rem 1.1rem;
-  background:
-    linear-gradient(180deg, rgba(15, 23, 42, 0.84), rgba(8, 11, 22, 0.96)),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.04), transparent 60%);
+  background: var(--surface);
 }
 
 .prose-custom .callout-title {
   margin: 0 0 0.5rem 0;
   font-weight: 600;
-  color: rgb(255 255 255) !important;
+  color: var(--text) !important;
 }
 
 .prose-custom .callout-box p:last-child {
   margin-bottom: 0;
-  color: rgb(229 229 229) !important;
+  color: var(--text-muted) !important;
 }
 
 @media (max-width: 768px) {

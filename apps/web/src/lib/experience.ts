@@ -1,4 +1,5 @@
 ﻿import type { Locale } from "@/lib/i18n";
+import { currentCompany, currentRole } from "@/lib/site";
 
 type LocalizedString = Record<Locale, string>;
 type LocalizedStringArray = Record<Locale, string[]>;
@@ -6,7 +7,7 @@ type LocalizedStringArray = Record<Locale, string[]>;
 type ExperienceEntryLocalized = {
   company: LocalizedString;
   role: LocalizedString;
-  period: string;
+  period: LocalizedString;
   logo: string;
   logoAlt: LocalizedString;
   summary: LocalizedString;
@@ -23,57 +24,70 @@ export type ExperienceEntry = {
   responsibilities: string[];
 };
 
-type SnapshotEntryLocalized = {
-  company: LocalizedString;
-  logo: string;
-  logoAlt: LocalizedString;
-  description: LocalizedString;
-};
-
-export type SnapshotEntry = {
-  company: string;
-  logo: string;
-  logoAlt: string;
+export type SnapshotEntry = Pick<ExperienceEntry, "company" | "logo" | "logoAlt"> & {
   description: string;
 };
 
 const entries: ExperienceEntryLocalized[] = [
   {
-    company: { en: "RPC", es: "RPC" },
-    role: { en: "Purchasing & Procurement Operations Consultant", es: "Consultor de Operaciones de Purchasing y Procurement" },
-    period: "2025 - Present",
-    logo: "/company-logos/rpc.svg",
-    logoAlt: { en: "RPC logo", es: "Logotipo RPC" },
+    company: { en: currentCompany, es: currentCompany },
+    role: { en: currentRole, es: currentRole },
+    period: { en: "Sep 2026 - Present", es: "Sep 2026 - Actualidad" },
+    logo: "/company-logos/palladium-hotel-group.png",
+    logoAlt: { en: "Palladium Hotel Group logo", es: "Logotipo de Palladium Hotel Group" },
     summary: {
-      en: "Current role managing purchasing operations across Spain and Portugal, with responsibility for KPI monitoring, supplier governance, SAP and Coupa support, compliance follow-up and process optimization in a BMW-related business environment.",
-      es: "Rol actual gestionando operaciones de purchasing en Espana y Portugal, con responsabilidad sobre seguimiento de KPI, supplier governance, soporte en SAP y Coupa, compliance y optimizacion de procesos en un entorno de negocio vinculado a BMW.",
+      en: "Based in Pozuelo de Alarcón, Madrid, I work with EMEA procurement teams and business users to resolve SAP issues and improve purchasing processes.",
+      es: "Desde Pozuelo de Alarcón, Madrid, conecto a los equipos de Compras de EMEA con los usuarios de negocio y los sistemas SAP para resolver incidencias y mejorar procesos.",
     },
     responsibilities: {
       en: [
-        "Independently manage Purchasing IB operations across Spain and Portugal.",
-        "Monitor KPI, reporting and operational analytics through Qlik Sense and Excel.",
-        "Support supplier governance, audits, ICS controls and procurement compliance tasks.",
-        "Provide SAP and Coupa operational support to buyers, suppliers and business units.",
-        "Coordinate process execution, issue resolution and purchasing workflow optimization.",
+        "Provide functional support for SAP S/4HANA and SAP Ariba, including purchasing processes in SAP MM.",
+        "Track Procure-to-Pay (P2P) activity from purchase requisitions and orders through goods receipts and invoices.",
+        "Monitor approvals and coordinate with Purchasing and Finance across legal entities.",
+        "Identify recurring issues and propose process improvements.",
       ],
       es: [
-        "Gestionar de forma autonoma operaciones de Purchasing IB en Espana y Portugal.",
-        "Realizar seguimiento de KPI, reporting y analitica operativa con Qlik Sense y Excel.",
-        "Dar soporte a supplier governance, auditorias, controles ICS y tareas de procurement compliance.",
-        "Prestar soporte operativo en SAP y Coupa a buyers, suppliers y business units.",
-        "Coordinar ejecucion de procesos, resolucion de incidencias y optimizacion de workflows de compras.",
+        "Dar soporte funcional y gestionar incidencias en SAP S/4HANA y SAP Ariba, con foco en compras y SAP MM.",
+        "Hacer seguimiento del ciclo Procure-to-Pay (P2P): solicitudes, pedidos, recepciones y facturas.",
+        "Supervisar los flujos de aprobación y coordinarme con Compras y Finanzas de distintas sociedades.",
+        "Identificar incidencias recurrentes y proponer mejoras de proceso.",
+      ],
+    },
+  },
+  {
+    company: { en: "rpc España", es: "rpc España" },
+    role: { en: "Purchasing & Procurement Operations Consultant", es: "Purchasing & Procurement Operations Consultant" },
+    period: { en: "Nov 2025 - Sep 2026", es: "Nov 2025 - Sep 2026" },
+    logo: "/company-logos/rpc.svg",
+    logoAlt: { en: "RPC logo", es: "Logotipo de rpc" },
+    summary: {
+      en: "I managed Purchasing IB operations for Spain and Portugal in an automotive business environment linked to BMW.",
+      es: "Gestioné de forma autónoma las operaciones de Purchasing IB para España y Portugal en un entorno de automoción vinculado a BMW.",
+    },
+    responsibilities: {
+      en: [
+        "Tracked KPIs and prepared operational reports with Qlik Sense and Excel.",
+        "Supported supplier governance, audits, ICS controls and procurement compliance.",
+        "Helped buyers, suppliers and business units work with SAP and Coupa.",
+        "Coordinated issue resolution and improvements to purchasing workflows.",
+      ],
+      es: [
+        "Preparé informes y analicé indicadores con Qlik Sense y Excel.",
+        "Colaboré en la gestión de proveedores, auditorías, controles ICS y cumplimiento de los procedimientos de compras.",
+        "Di soporte operativo en SAP y Coupa a compradores, proveedores y unidades de negocio.",
+        "Coordiné la resolución de incidencias y la mejora de los flujos de compras.",
       ],
     },
   },
   {
     company: { en: "Endesa", es: "Endesa" },
-    role: { en: "Back Office Operations", es: "Operaciones Back Office" },
-    period: "2025",
+    role: { en: "Back Office Administrator, Solar Projects", es: "Administrativo de back office, proyectos fotovoltaicos" },
+    period: { en: "Mar 2025 - Oct 2025", es: "Mar 2025 - Oct 2025" },
     logo: "/company-logos/endesa.svg",
     logoAlt: { en: "Endesa logo", es: "Logotipo Endesa" },
     summary: {
       en: "Back-office operations support focused on documentation, validation and coordination in solar financing workflows.",
-      es: "Soporte de back office enfocado en documentacion, validacion y coordinacion en workflows de financiacion solar.",
+      es: "Validación de expedientes de financiación solar y coordinación con equipos técnicos y puntos de instalación.",
     },
     responsibilities: {
       en: [
@@ -83,8 +97,8 @@ const entries: ExperienceEntryLocalized[] = [
         "Use Salesforce to register incidents, updates and process status.",
       ],
       es: [
-        "Revisar y gestionar la documentacion necesaria para procesos de financiacion solar.",
-        "Dar soporte a pasos de validacion de clientes y controles estructurados de back office.",
+        "Revisar y gestionar la documentación necesaria para procesos de financiación solar.",
+        "Dar soporte a pasos de validación de clientes y controles estructurados de back office.",
         "Coordinar el seguimiento entre los equipos implicados en cada caso.",
         "Utilizar Salesforce para registrar incidencias, actualizaciones y estado del proceso.",
       ],
@@ -92,13 +106,13 @@ const entries: ExperienceEntryLocalized[] = [
   },
   {
     company: { en: "Ayuntamiento de Madrid", es: "Ayuntamiento de Madrid" },
-    role: { en: "Administrative Procurement Support", es: "Soporte Administrativo en Contratacion" },
-    period: "2022 - 2025",
+    role: { en: "Public Procurement Administrator", es: "Administrativo de contratación pública" },
+    period: { en: "Jan 2022 - Jan 2025", es: "Ene 2022 - Ene 2025" },
     logo: "/company-logos/madrid-city-council.svg",
     logoAlt: { en: "Ayuntamiento de Madrid logo", es: "Logotipo Ayuntamiento de Madrid" },
     summary: {
       en: "Administrative support in public procurement, with a focus on documentation control, coordination and process follow-up.",
-      es: "Soporte administrativo en contratacion publica, con foco en control documental, coordinacion y seguimiento de procesos.",
+      es: "Gestión de compras centralizadas, revisión de documentación jurídica y seguimiento y liquidación de contratos públicos.",
     },
     responsibilities: {
       en: [
@@ -108,22 +122,22 @@ const entries: ExperienceEntryLocalized[] = [
         "Coordinate documentation and follow-up across administrative steps.",
       ],
       es: [
-        "Dar soporte a tareas administrativas vinculadas a procedimientos de contratacion publica.",
-        "Revisar y gestionar documentacion contractual y de licitaciones.",
-        "Trabajar con plataformas de contratacion y registros requeridos del proceso.",
-        "Coordinar documentacion y seguimiento entre las distintas fases administrativas.",
+        "Dar soporte a tareas administrativas vinculadas a procedimientos de contratación pública.",
+        "Revisar y gestionar documentación contractual y de licitaciones.",
+        "Trabajar con plataformas de contratación y registros requeridos del proceso.",
+        "Coordinar documentación y seguimiento entre las distintas fases administrativas.",
       ],
     },
   },
   {
     company: { en: "Openbank", es: "Openbank" },
     role: { en: "Banking Customer Support", es: "Soporte al Cliente Bancario" },
-    period: "2021 - 2022",
+    period: { en: "Jul 2021 - Jan 2022", es: "Jul 2021 - Ene 2022" },
     logo: "/company-logos/openbank-icon.png",
     logoAlt: { en: "Openbank logo", es: "Logotipo Openbank" },
     summary: {
       en: "Operational banking support focused on customer service, issue handling and regulated process execution.",
-      es: "Soporte bancario operativo enfocado en atencion al cliente, gestion de incidencias y ejecucion de procesos regulados.",
+      es: "Atención al cliente, resolución de incidencias bancarias y prevención del fraude.",
     },
     responsibilities: {
       en: [
@@ -134,19 +148,19 @@ const entries: ExperienceEntryLocalized[] = [
       es: [
         "Atender consultas de clientes relacionadas con productos y procesos bancarios.",
         "Gestionar tareas operativas vinculadas a alertas de fraude y controles KYC.",
-        "Dar soporte a workflows bancarios regulados con atencion a la precision y los tiempos de respuesta.",
+        "Dar soporte a workflows bancarios regulados con atención a la precisión y los tiempos de respuesta.",
       ],
     },
   },
   {
     company: { en: "Movistar Prosegur Alarmas", es: "Movistar Prosegur Alarmas" },
-    role: { en: "Technical Support Operations", es: "Operaciones de Soporte Tecnico" },
-    period: "2019 - 2020",
+    role: { en: "Remote technical support", es: "Servicio técnico remoto" },
+    period: { en: "Aug 2019 - Oct 2020", es: "Ago 2019 - Oct 2020" },
     logo: "/company-logos/movistar-prosegur-alarmas-official.png",
     logoAlt: { en: "Movistar Prosegur Alarmas logo", es: "Logotipo Movistar Prosegur Alarmas" },
     summary: {
       en: "Technical support operations role combining incident handling, service coordination and field visit scheduling.",
-      es: "Rol de soporte tecnico-operativo que combinaba gestion de incidencias, coordinacion de servicio y programacion de visitas de campo.",
+      es: "Resolución remota de incidencias de alarmas, cámaras, videograbadores y aplicaciones móviles.",
     },
     responsibilities: {
       en: [
@@ -157,47 +171,32 @@ const entries: ExperienceEntryLocalized[] = [
       es: [
         "Dar soporte a la operativa diaria relacionada con incidencias del servicio de alarmas.",
         "Ayudar a resolver incidencias de clientes y coordinar la respuesta adecuada.",
-        "Organizar citas y seguimiento para visitas de tecnicos.",
+        "Organizar citas y seguimiento para visitas de técnicos.",
       ],
     },
   },
-];
-
-const snapshotEntries: SnapshotEntryLocalized[] = [
   {
-    company: { en: "RPC", es: "RPC" },
-    logo: "/company-logos/rpc.svg",
-    logoAlt: { en: "RPC logo", es: "Logotipo RPC" },
-    description: {
-      en: "Purchasing operations, KPI reporting, SAP and Coupa support, and supplier governance follow-up.",
-      es: "Operaciones de purchasing, reporting KPI, soporte SAP y Coupa, y seguimiento de supplier governance.",
+    company: { en: "Yoigo", es: "Yoigo" },
+    role: { en: "Customer service", es: "Atención al cliente" },
+    period: { en: "Nov 2017 - Jul 2018", es: "Nov 2017 - Jul 2018" },
+    logo: "",
+    logoAlt: { en: "", es: "" },
+    summary: { en: "Telephone support for mobile and broadband customers.", es: "Atención telefónica a clientes de telefonía e internet." },
+    responsibilities: {
+      en: ["Handled billing enquiries and Wi-Fi and router issues.", "Coordinated shipments and technician appointments."],
+      es: ["Resolución de consultas de facturación e incidencias de wifi y router.", "Gestión de envíos y citas técnicas."],
     },
   },
   {
-    company: { en: "Endesa", es: "Endesa" },
-    logo: "/company-logos/endesa.svg",
-    logoAlt: { en: "Endesa logo", es: "Logotipo Endesa" },
-    description: {
-      en: "Documentation validation and coordination in solar financing operations.",
-      es: "Validacion documental y coordinacion en operaciones de financiacion solar.",
-    },
-  },
-  {
-    company: { en: "Ayuntamiento de Madrid", es: "Ayuntamiento de Madrid" },
-    logo: "/company-logos/madrid-city-council.svg",
-    logoAlt: { en: "Ayuntamiento de Madrid logo", es: "Logotipo Ayuntamiento de Madrid" },
-    description: {
-      en: "Administrative support for public procurement processes.",
-      es: "Soporte administrativo para procesos de contratacion publica.",
-    },
-  },
-  {
-    company: { en: "Openbank", es: "Openbank" },
-    logo: "/company-logos/openbank-icon.png",
-    logoAlt: { en: "Openbank logo", es: "Logotipo Openbank" },
-    description: {
-      en: "Operational banking support and customer process handling.",
-      es: "Soporte bancario operativo y gestion de procesos de cliente.",
+    company: { en: "Cetelem", es: "Cetelem" },
+    role: { en: "Back Office Administrator", es: "Administrativo de back office" },
+    period: { en: "Sep 2016 - Sep 2017", es: "Sep 2016 - Sep 2017" },
+    logo: "",
+    logoAlt: { en: "", es: "" },
+    summary: { en: "Back-office support for credit operations.", es: "Apoyo administrativo a las operaciones de crédito." },
+    responsibilities: {
+      en: ["Validated financial and corporate documents for financing applications.", "Followed regulatory and KYC procedures."],
+      es: ["Validación de documentación financiera y societaria para expedientes de financiación.", "Aplicación de los procedimientos regulatorios y de identificación de clientes (KYC)."],
     },
   },
 ];
@@ -206,7 +205,7 @@ export function getExperienceEntries(locale: Locale): ExperienceEntry[] {
   return entries.map((entry) => ({
     company: entry.company[locale],
     role: entry.role[locale],
-    period: entry.period,
+    period: entry.period[locale],
     logo: entry.logo,
     logoAlt: entry.logoAlt[locale],
     summary: entry.summary[locale],
@@ -215,11 +214,8 @@ export function getExperienceEntries(locale: Locale): ExperienceEntry[] {
 }
 
 export function getExperienceSnapshot(locale: Locale): SnapshotEntry[] {
-  return snapshotEntries.map((entry) => ({
-    company: entry.company[locale],
-    logo: entry.logo,
-    logoAlt: entry.logoAlt[locale],
-    description: entry.description[locale],
+  return getExperienceEntries(locale).slice(0, 4).map(({ company, logo, logoAlt, summary }) => ({
+    company, logo, logoAlt, description: summary,
   }));
 }
 

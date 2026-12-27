@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="{{ url_for('static', path='widget.css') }}?v=20260415-6" />
+    <link rel="stylesheet" href="{{ url_for('static', path='widget.css') }}?v=portfolio-2" />
     <script src="https://www.gstatic.com/charts/loader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
   </head>
@@ -28,13 +28,13 @@
           <div class="dashboard-brand-copy">
             <div class="eyebrow">Carlos San Miguel</div>
             <h1>Portfolio Dashboard</h1>
-            <p class="hero-copy">Chat-first portfolio analytics, traffic signals, and executive visibility in one clean view.</p>
+            <p class="hero-copy">Chat activity and website traffic</p>
           </div>
         </div>
         <div class="hero-actions dashboard-top-actions">
-          <span class="status-chip soft-status" id="dashboardLastRefresh">Refreshing data...</span>
+          <span class="status-chip soft-status" id="dashboardLastRefresh" role="status">Refreshing data...</span>
           <a class="ghost-button button-link" href="{{ app_base_url }}">Back to portfolio</a>
-          <a class="ghost-button button-link" href="/api/dashboard/export.xlsx">Export report</a>
+          <a class="ghost-button button-link export-excel" href="/api/dashboard/export.xlsx">Export Excel</a>
           <button class="ghost-button" type="button" id="exportPdfButton">Export PDF</button>
         </div>
       </section>
@@ -46,9 +46,9 @@
               <span class="section-kicker">Google Analytics 4</span>
               <h2>Audience geography</h2>
             </div>
-            <span class="status-chip soft-status" id="gaCountriesPeriod">Last 7 days</span>
+            <span class="status-chip soft-status" id="gaCountriesPeriod">Map: last 7 days</span>
           </div>
-          <p class="section-helper">A compact GA4 view inspired by analytics products: active geography, live traffic mix, and a clean regional breakdown.</p>
+          <p class="section-helper">Website totals for the last 30 days. The map and country ranking show active users over the last 7 days.</p>
           <div class="ga4-module-grid">
             <div class="ga4-map-panel">
               <div class="ga4-metric-strip" id="gaTopMetrics"></div>
@@ -70,13 +70,13 @@
               <h2>Portfolio chat analytics</h2>
             </div>
           </div>
-          <p class="section-helper">Chat metrics focused on language split, consulted portfolio sections, and WhatsApp handoff count.</p>
+          <p class="section-helper">Queries by language and topic, plus replies that included a WhatsApp link.</p>
           <div class="analytics-chart-grid compact-top">
             <article id="chatLanguageChartCard" class="chart-surface">
               <div class="chart-surface-head">
                 <span class="section-kicker">Chat</span>
                 <h3>English vs Spanish queries</h3>
-                <p>Circular distribution of portfolio chat queries in English vs Spanish.</p>
+                <p>Queries by language.</p>
               </div>
               <div class="chart-canvas-wrap">
                 <canvas id="chatLanguageDonutChart"></canvas>
@@ -87,7 +87,7 @@
               <div class="chart-surface-head">
                 <span class="section-kicker">Chat</span>
                 <h3>Consulted sections</h3>
-                <p>Bar chart: View projects, About, Role strengths, Contact, and Other.</p>
+                <p>Queries across both languages.</p>
               </div>
               <div class="chart-canvas-wrap chart-canvas-tall">
                 <canvas id="chatSectionsBarChart"></canvas>
@@ -97,8 +97,8 @@
             <article id="chatWhatsappCard" class="chart-surface">
               <div class="chart-surface-head">
                 <span class="section-kicker">Chat</span>
-                <h3>WhatsApp handoffs</h3>
-                <p>Number of times the chat sent a response including the WhatsApp link.</p>
+                <h3>WhatsApp links sent</h3>
+                <p>Counts replies, not clicks.</p>
               </div>
               <div class="metric-spotlight">
                 <strong id="chatWhatsappCount">0</strong>
@@ -115,7 +115,7 @@
               <h2>Traffic visual insights</h2>
             </div>
           </div>
-          <p class="section-helper">GA4 channel and sessions trend for the last 30 days.</p>
+          <p class="section-helper">Sessions by channel and daily activity.</p>
           <div class="analytics-chart-grid compact-top">
             <article id="gaTrafficSourcesChartCard" class="chart-surface">
               <div class="chart-surface-head">
@@ -131,7 +131,7 @@
               <div class="chart-surface-head">
                 <span class="section-kicker">GA4</span>
                 <h3>Sessions trend</h3>
-                <p>Daily sessions trend from the GA4 time series.</p>
+                <p>Daily sessions over the last 14 days.</p>
               </div>
               <div class="chart-canvas-wrap chart-canvas-tall">
                 <canvas id="gaSessionsTrendChart"></canvas>
@@ -142,6 +142,6 @@
       </section>
     </main>
 
-    <script src="{{ url_for('static', path='dashboard.js') }}?v=20260415-6" defer></script>
+    <script src="{{ url_for('static', path='dashboard.js') }}?v=portfolio-2" defer></script>
   </body>
 </html>

@@ -13,7 +13,7 @@ const copy: Record<Locale, { eyebrow: string; title: string; desc: string; panel
   en: {
     eyebrow: "Experience",
     title: "Professional Experience",
-    desc: "Experience across operations support, procurement workflows, reporting, incident handling and process coordination.",
+    desc: "From customer and back-office support to procurement operations and functional SAP support at Palladium Hotel Group.",
     panel: "This timeline brings together roles focused on operational support, documentation, reporting, customer or user assistance and coordination across different business environments.",
     btn1: "View Professional Profile",
     btn2: "View Education",
@@ -21,10 +21,10 @@ const copy: Record<Locale, { eyebrow: string; title: string; desc: string; panel
   es: {
     eyebrow: "Experiencia",
     title: "Experiencia Profesional",
-    desc: "Experiencia en soporte operativo, workflows de compras, reporting, gestion de incidencias y coordinacion de procesos.",
-    panel: "Esta cronologia reune roles centrados en soporte operativo, documentacion, reporting, atencion a usuarios o clientes y coordinacion en distintos entornos de negocio.",
+    desc: "De la atención al cliente y el trabajo administrativo al soporte funcional de SAP en Compras en Palladium Hotel Group.",
+    panel: "En cada etapa he trabajado con personas, procesos e información para resolver incidencias y mejorar la coordinación entre equipos.",
     btn1: "Ver Perfil Profesional",
-    btn2: "Ver Formacion",
+    btn2: "Ver Formación",
   },
 };
 

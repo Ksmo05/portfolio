@@ -175,7 +175,7 @@ function renderMessageContent(content: string, locale: Locale): ReactNode[] {
               href={part}
               target="_blank"
               rel="noreferrer noopener"
-              className="mt-2 inline-flex rounded-full border border-cyan-300/30 bg-cyan-400/10 px-3 py-1.5 text-sm font-medium text-cyan-100 transition hover:bg-cyan-400/20 hover:text-white"
+              className="mt-2 inline-flex rounded-full border border-brand/30 bg-brand/10 px-3 py-1.5 text-sm font-medium text-brand transition hover:bg-brand/20 hover:text-white"
             >
               {getWhatsAppCtaLabel(locale)}
             </a>
@@ -188,7 +188,7 @@ function renderMessageContent(content: string, locale: Locale): ReactNode[] {
             href={part}
             target="_blank"
             rel="noreferrer noopener"
-            className="break-all text-cyan-200 underline decoration-cyan-300/50 underline-offset-4 hover:text-white"
+            className="break-all text-brand underline decoration-brand/50 underline-offset-4 hover:text-white"
           >
             {part}
           </a>
@@ -228,8 +228,9 @@ export default function ChatWidget() {
   }, [locale, pathname]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, isLoading, isOpen]);
+    if (!isOpen || showQuickActions) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+  }, [messages, isLoading, isOpen, showQuickActions]);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -300,17 +301,19 @@ export default function ChatWidget() {
       <div className="relative">
         <section
           aria-hidden={!isOpen}
-          className={`absolute bottom-[calc(100%+0.75rem)] right-0 flex h-[min(78vh,42rem)] w-[min(calc(100vw-1rem),26rem)] flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.14),transparent_34%),linear-gradient(180deg,rgba(15,23,42,0.98),rgba(2,8,23,0.98))] shadow-[0_34px_120px_-28px_rgba(2,8,23,0.72)] backdrop-blur-xl transition duration-150 ease-out ${
+          inert={!isOpen}
+          aria-label={text.title}
+          className={`chat-panel absolute bottom-[calc(100%+0.75rem)] right-0 flex w-[min(calc(100vw-2rem),26rem)] flex-col overflow-hidden rounded-[1.65rem] border border-brand/25 transition duration-150 ease-out ${
             isOpen
               ? "pointer-events-auto translate-y-0 opacity-100"
               : "pointer-events-none translate-y-2 opacity-0"
           }`}
         >
-          <header className="border-b border-white/10 bg-white/[0.03] px-4 py-4">
+          <header className="border-b border-white/10 bg-white/[0.03] px-4 py-4 [@media(max-height:540px)]:py-2">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-200 shadow-[0_0_0_1px_rgba(34,211,238,0.08)]">
+                  <span className="hidden h-11 w-11 shrink-0 min-[430px]:flex items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-brand">
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
                       <path
                         d="M7 16.5L4 19V6.75C4 5.784 4.784 5 5.75 5h12.5C19.216 5 20 5.784 20 6.75v8.5c0 .966-.784 1.75-1.75 1.75H7Z"
@@ -323,14 +326,14 @@ export default function ChatWidget() {
                     </svg>
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold tracking-[0.01em] text-white">{text.title}</p>
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(74,222,128,0.8)]" />
-                      <p className="truncate text-xs text-slate-300">{text.status}</p>
+                    <p className="text-sm font-semibold tracking-[0.01em] text-white">{text.title}</p>
+                    <div className="mt-1 flex items-center gap-2 [@media(max-height:440px)]:hidden">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-success" />
+                      <p className="text-xs text-slate-300">{text.status}</p>
                     </div>
                   </div>
                 </div>
-                <p className="mt-3 text-xs leading-5 text-slate-400">{text.headerHelper}</p>
+                <p className="mt-3 text-xs leading-5 text-slate-300 [@media(max-height:540px)]:hidden">{text.headerHelper}</p>
               </div>
               <div className="flex items-center gap-1">
                 <button
@@ -363,12 +366,12 @@ export default function ChatWidget() {
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto bg-[linear-gradient(180deg,rgba(15,23,42,0.32),rgba(15,23,42,0.18))] px-4 py-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
             <div className="space-y-3.5" role="log" aria-live="polite" aria-label={text.title}>
               {showQuickActions ? (
                 <div className="rounded-[1.6rem] border border-white/10 bg-white/[0.045] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200/80">
-                    <span className="h-2 w-2 rounded-full bg-cyan-300" />
+                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">
+                    <span className="h-2 w-2 rounded-full bg-brand" />
                     {text.guidedPromptsLabel}
                   </div>
                   <p className="mt-3 text-sm font-medium leading-6 text-white">{text.welcome}</p>
@@ -380,7 +383,7 @@ export default function ChatWidget() {
                         type="button"
                         disabled={isLoading}
                         onClick={() => void handleSend(action.prompt)}
-                        className="rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-slate-100 transition hover:border-cyan-300/30 hover:bg-cyan-400/10 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-slate-100 transition hover:border-brand/30 hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {action.label}
                       </button>
@@ -389,23 +392,23 @@ export default function ChatWidget() {
                 </div>
               ) : null}
 
-              {messages.map((message) => (
+              {!showQuickActions && messages.map((message) => (
                 <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div
                     className={`max-w-[88%] rounded-[1.5rem] px-4 py-3 text-sm leading-6 shadow-[0_12px_40px_-28px_rgba(15,23,42,0.9)] ${
                       message.role === "user"
-                        ? "rounded-br-md bg-[linear-gradient(135deg,#22d3ee,#0f172a_80%)] text-white"
+                        ? "chat-question rounded-br-md text-white"
                         : "rounded-bl-md border border-white/10 bg-white/[0.06] text-slate-100"
                     }`}
                   >
                     <div
                       className={`mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${
-                        message.role === "user" ? "text-cyan-100/80" : "text-slate-400"
+                        message.role === "user" ? "text-champagne" : "text-slate-400"
                       }`}
                     >
                       {message.role === "user" ? text.userLabel : text.assistantLabel}
                     </div>
-                    <span className="whitespace-pre-wrap">
+                    <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">
                       {renderMessageContent(message.content, locale)}
                     </span>
                   </div>
@@ -417,9 +420,9 @@ export default function ChatWidget() {
                   <div className="rounded-[1.4rem] rounded-bl-md border border-white/10 bg-white/[0.06] px-4 py-3 text-sm text-slate-300">
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-1.5" aria-label={text.sendingLabel} role="status">
-                        <span className="h-2 w-2 rounded-full bg-cyan-300 animate-[pulse_1.2s_ease-in-out_infinite]" />
-                        <span className="h-2 w-2 rounded-full bg-cyan-300/80 animate-[pulse_1.2s_ease-in-out_0.15s_infinite]" />
-                        <span className="h-2 w-2 rounded-full bg-cyan-300/60 animate-[pulse_1.2s_ease-in-out_0.3s_infinite]" />
+                        <span className="h-2 w-2 rounded-full bg-brand animate-[pulse_1.2s_ease-in-out_infinite]" />
+                        <span className="h-2 w-2 rounded-full bg-brand/80 animate-[pulse_1.2s_ease-in-out_0.15s_infinite]" />
+                        <span className="h-2 w-2 rounded-full bg-brand/60 animate-[pulse_1.2s_ease-in-out_0.3s_infinite]" />
                       </div>
                       <span>{text.sendingLabel}</span>
                     </div>
@@ -431,7 +434,7 @@ export default function ChatWidget() {
             </div>
           </div>
 
-          <div className="border-t border-white/10 bg-slate-950/60 p-3">
+          <div className="border-t border-white/10 bg-ink p-3">
             <div className="flex items-end gap-2 rounded-[1.6rem] border border-white/10 bg-white/[0.04] px-3 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
               <textarea
                 ref={textareaRef}
@@ -446,13 +449,14 @@ export default function ChatWidget() {
                     void handleSend(inputValue);
                   }
                 }}
-                className="max-h-[120px] min-h-[24px] flex-1 resize-none bg-transparent text-sm text-white outline-none placeholder:text-slate-500 disabled:cursor-not-allowed"
+                aria-label={text.placeholder}
+                className="min-w-0 max-h-[120px] min-h-[24px] flex-1 resize-none bg-transparent text-sm text-white outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
               />
               <button
                 type="button"
                 disabled={isLoading || !inputValue.trim()}
                 onClick={() => void handleSend(inputValue)}
-                className="rounded-[1.2rem] bg-[linear-gradient(135deg,#22d3ee,#0891b2)] px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+                className="rounded-[1.2rem] bg-brand px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-200"
               >
                 {locale === "es" ? "Enviar" : "Send"}
               </button>
@@ -470,8 +474,8 @@ export default function ChatWidget() {
             setIsOpen(true);
           }}
           aria-expanded={isOpen}
-          aria-label={text.openLabel}
-          className="ml-auto flex h-[3.75rem] w-[3.75rem] items-center justify-center rounded-[1.4rem] border border-white/10 bg-[linear-gradient(135deg,rgba(34,211,238,0.95),rgba(15,23,42,0.95))] text-white shadow-[0_24px_80px_-24px_rgba(8,145,178,0.9)] transition hover:scale-[1.02] hover:brightness-110"
+          aria-label={isOpen ? text.closeLabel : text.openLabel}
+          className="ml-auto flex h-[3.75rem] w-[3.75rem] items-center justify-center rounded-full border border-champagne bg-brand text-ink shadow-xl transition hover:bg-champagne"
         >
           {isOpen ? (
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">

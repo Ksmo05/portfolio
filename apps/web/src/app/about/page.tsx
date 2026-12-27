@@ -10,6 +10,8 @@ import {
   coreSkills,
   profileHighlights,
   services,
+  portrait,
+  shortBio,
   siteConfig,
   toolStack,
 } from "@/lib/site";
@@ -29,10 +31,10 @@ export default function AboutPage() {
           <SectionHeader
             eyebrow="About"
             title="Carlos San Miguel"
-            description={`${siteConfig.position} based in ${siteConfig.location}.`}
+            description={siteConfig.description}
           />
           <p className="max-w-4xl text-base text-slate-600 dark:text-slate-300">
-            I work in corporate and consulting environments supporting operations and Purchasing and Aftersales processes, with experience in SAP support, reporting follow-up, incident handling and KPI visibility using tools such as SAP, Qlik Sense and Excel.
+            {shortBio}
           </p>
           <p className="mt-4 max-w-4xl text-base text-slate-600 dark:text-slate-300">
             Alongside my professional work, I explore digital tools and practical AI workflows through personal initiatives focused on communication, information organization and productivity. The emphasis is applied and business-oriented rather than purely technical.
@@ -41,7 +43,7 @@ export default function AboutPage() {
         <div className="mx-auto w-fit rounded-full bg-gradient-to-b from-slate-200 to-slate-300 p-1.5 dark:from-slate-700 dark:to-slate-600">
           <div className="h-52 w-52 overflow-hidden rounded-full border-4 border-white shadow-xl dark:border-slate-900">
             <Image
-              src="/profile.jpg"
+              src={portrait}
               alt="Professional portrait of Carlos San Miguel Ortega"
               width={320}
               height={320}

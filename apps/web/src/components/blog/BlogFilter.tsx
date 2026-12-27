@@ -25,10 +25,10 @@ const labels: Record<Locale, {
     noMatch: "No posts match this filter combination.",
   },
   es: {
-    filterCategory: "Filtrar por categoria",
+    filterCategory: "Filtrar por categoría",
     filterTag: "Filtrar por etiqueta",
     all: "Todos",
-    noMatch: "No hay articulos que coincidan con esta combinacion de filtros.",
+    noMatch: "No hay artículos que coincidan con esta combinación de filtros.",
   },
 };
 
@@ -88,7 +88,7 @@ export default function BlogFilter({ posts, tags, categories, locale = "en" }: B
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredPosts.map((post) => (
-            <BlogCard key={post.slug} post={post} locale={locale} />
+            <BlogCard key={post.slug} post={post} locale={locale} spotlight />
           ))}
         </div>
       )}

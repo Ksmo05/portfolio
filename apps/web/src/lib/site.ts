@@ -16,50 +16,32 @@ export type SiteConfig = {
   keywords: string[];
 };
 
+export const portrait = "/carlos-san-miguel.png";
+export const currentRole = "Procurement Key User Sr.Advisor EMEA";
+export const currentCompany = "Palladium Hotel Group";
+
+const common = {
+  name: "Carlos San Miguel",
+  url: "https://carlossm.com",
+  linkedin: "https://www.linkedin.com/in/carlossanmiguelortega",
+};
+
 const siteConfigs: Record<Locale, SiteConfig> = {
   en: {
-    name: "Carlos San Miguel",
-    title: "Carlos San Miguel | Procurement Operations, KPI Reporting & Digital Workflows",
-    description:
-      "Portfolio focused on procurement operations, KPI reporting, process optimization, supplier governance and practical digital initiatives.",
-    url: "https://carlossm.com",
-    position:
-      "Procurement operations consultant with experience in purchasing support, KPI reporting, process optimization and practical digital delivery.",
+    ...common,
+    title: "Operations & Procurement | SAP, Data & Digital",
+    description: `${common.name}, ${currentRole} at ${currentCompany}. Procurement operations, SAP, data analysis, process improvement and practical AI.`,
+    position: "Operations & Procurement | Data & Digital | Process Improvement | SAP & Reporting | Practical AI",
     location: "Madrid, Spain",
-    linkedin: "https://www.linkedin.com/in/carlossanmiguelortega",
-    keywords: [
-      "procurement operations",
-      "purchasing support",
-      "reporting",
-      "KPI dashboards",
-      "process optimization",
-      "supplier governance",
-      "procurement compliance",
-      "digital workflows",
-      "practical AI",
-    ],
+    keywords: ["Procurement", "Operations", "Procure-to-Pay", "SAP S/4HANA", "SAP Ariba", "reporting", "process improvement", "practical AI"],
   },
   es: {
-    name: "Carlos San Miguel",
-    title: "Carlos San Miguel | Procurement, KPI Reporting y Workflows Digitales",
-    description:
-      "Portfolio centrado en operaciones de compras, reporting KPI, optimizacion de procesos, supplier governance e iniciativas digitales practicas.",
-    url: "https://carlossm.com",
-    position:
-      "Consultor de operaciones de compras con experiencia en soporte a purchasing, reporting KPI, optimizacion de procesos y entrega digital practica.",
-    location: "Madrid, Espana",
-    linkedin: "https://www.linkedin.com/in/carlossanmiguelortega",
-    keywords: [
-      "procurement",
-      "compras",
-      "reporting",
-      "dashboards KPI",
-      "optimizacion de procesos",
-      "supplier governance",
-      "compliance de compras",
-      "flujos digitales",
-      "IA practica",
-    ],
+    ...common,
+    title: "Operaciones y compras | SAP, datos y digitalización",
+    description: `${common.name}, ${currentRole} en ${currentCompany}. Operaciones de compras, SAP, análisis de datos, mejora de procesos e IA práctica.`,
+    position: "Operaciones y compras | Datos y digitalización | Mejora de procesos | SAP y reporting | IA práctica",
+    location: "Madrid, España",
+    keywords: ["Compras", "Operaciones", "Procure-to-Pay", "SAP S/4HANA", "SAP Ariba", "reporting", "mejora de procesos", "IA práctica"],
   },
 };
 
@@ -67,83 +49,39 @@ const navLinks: Array<{ href: string; label: LocalizedLabel }> = [
   { href: "/", label: { en: "Home", es: "Inicio" } },
   { href: "/experience", label: { en: "Experience", es: "Experiencia" } },
   { href: "/projects", label: { en: "Projects", es: "Proyectos" } },
-  { href: "/education", label: { en: "Education", es: "Formacion" } },
+  { href: "/education", label: { en: "Education", es: "Formación" } },
   { href: "/professional-profile", label: { en: "Professional Profile", es: "Perfil Profesional" } },
   { href: "/blog", label: { en: "Blog", es: "Blog" } },
 ];
 
-const coreSkillsByLocale: Record<Locale, string[]> = {
-  en: [
-    "Operations",
-    "Procurement support",
-    "Process coordination",
-    "Data follow-up",
-    "Reporting",
-    "KPI / Dashboards",
-    "SAP",
-    "Coupa",
-    "Qlik Sense",
-    "Excel",
-    "Workflow support",
-    "Digital tools",
-    "AI for productivity",
-  ],
-  es: [
-    "Operaciones",
-    "Soporte a compras",
-    "Coordinacion de procesos",
-    "Seguimiento de datos",
-    "Reporting",
-    "KPI / Dashboards",
-    "SAP",
-    "Coupa",
-    "Qlik Sense",
-    "Excel",
-    "Soporte a workflows",
-    "Herramientas digitales",
-    "IA aplicada a productividad",
-  ],
-};
+export const toolStack = ["SAP S/4HANA", "SAP Ariba", "SAP MM", "Coupa", "Qlik Sense", "Microsoft Excel", "Salesforce"];
 
-export const toolStack = ["SAP", "Coupa", "Qlik Sense", "Microsoft Excel", "Salesforce"];
+const coreSkillsByLocale: Record<Locale, string[]> = {
+  en: ["Operations", "Procurement", "Procure-to-Pay", "Issue management", "Process improvement", "Data analysis", "KPI dashboards", "Practical AI", ...toolStack],
+  es: ["Operaciones", "Compras", "Procure-to-Pay", "Gestión de incidencias", "Mejora de procesos", "Análisis de datos", "Cuadros de mando", "IA práctica", ...toolStack],
+};
 
 const profileHighlightsByLocale: Record<Locale, string[]> = {
   en: [
-    "Purchasing and procurement operations across Spain and Portugal",
-    "Automotive, energy, public administration and banking environments",
-    "KPI monitoring, operational analytics and reporting follow-up",
-    "Supplier governance, audits, ICS controls and practical digital improvement",
+    "Functional support for EMEA procurement teams and SAP users in hospitality.",
+    "Purchasing operations in Spain and Portugal, including supplier governance, audits and ICS controls.",
+    "Experience in energy, public procurement, banking and technical support.",
   ],
   es: [
-    "Operaciones de purchasing y procurement en Espana y Portugal",
-    "Entornos de automocion, energia, administracion publica y banca",
-    "Seguimiento de KPI, analitica operativa y reporting",
-    "Supplier governance, auditorias, controles ICS y mejora digital practica",
+    "Soporte funcional a equipos de Compras y usuarios de SAP en el sector hotelero en EMEA.",
+    "Operaciones de compras en España y Portugal, gestión de proveedores, auditorías y controles ICS.",
+    "Experiencia en energía, contratación pública, banca y soporte técnico.",
   ],
 };
 
 const servicesByLocale: Record<Locale, string[]> = {
-  en: [
-    "Purchasing support and procurement process follow-up",
-    "SAP and Coupa operational support, issue handling and coordination",
-    "Reporting, KPI tracking and operational analysis",
-    "Documentation control and information organization",
-    "Supplier governance, audits and procurement compliance support",
-    "Digital tools and practical AI for day-to-day productivity",
-  ],
-  es: [
-    "Soporte a purchasing y seguimiento de procesos de procurement",
-    "Soporte operativo en SAP y Coupa, coordinacion y gestion de incidencias",
-    "Reporting, seguimiento de KPI y analitica operativa",
-    "Control documental y organizacion de la informacion",
-    "Supplier governance, auditorias y soporte a compliance de compras",
-    "Herramientas digitales e IA practica para la productividad diaria",
-  ],
+  en: ["Procure-to-Pay and approvals", "SAP S/4HANA and Ariba user support", "Incident analysis and process improvement", "Supplier coordination and compliance", "KPI reporting with Excel and Qlik Sense", "Digital tools and practical AI"],
+  es: ["Ciclo de compra a pago y aprobaciones", "Soporte a usuarios de SAP S/4HANA y Ariba", "Análisis de incidencias y mejora de procesos", "Proveedores y cumplimiento de procedimientos", "Indicadores e informes con Excel y Qlik Sense", "Herramientas digitales e IA práctica"],
 };
 
 const shortBioByLocale: Record<Locale, string> = {
-  en: "Procurement operations professional with experience in purchasing support, KPI reporting, supplier governance, process optimization and practical digital tools that improve productivity and decision-making.",
-  es: "Profesional de operaciones de compras con experiencia en soporte a purchasing, reporting KPI, supplier governance, optimizacion de procesos y herramientas digitales practicas que mejoran productividad y toma de decisiones.",
+  en: "I help purchasing and finance teams resolve issues in SAP, from requisitions to invoices. I use data to spot recurring problems and explore practical ways to simplify work with digital tools and AI.",
+  es: "Ayudo a los equipos de Compras y Finanzas a resolver incidencias en SAP, desde la solicitud hasta la factura. Analizo los datos para detectar problemas recurrentes y exploro cómo simplificar el trabajo con herramientas digitales e IA.",
 };
 
 export function getLocale(value: string | undefined): Locale {

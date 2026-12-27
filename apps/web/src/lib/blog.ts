@@ -13,6 +13,8 @@ export type PostMeta = {
   tags: string[];
   category: string;
   featuredImage: string;
+  featuredProject?: string;
+  featuredImageAlt?: string;
 };
 
 export type Post = PostMeta & {
@@ -24,10 +26,10 @@ function getBlogDirectory(locale: Locale) {
   return path.join(process.cwd(), "src", "content", "blog", locale);
 }
 
-function estimateReadingTime(content: string): string {
+function estimateReadingTime(content: string, locale: Locale): string {
   const words = content.trim().split(/\s+/).length;
   const minutes = Math.max(1, Math.ceil(words / 220));
-  return `${minutes} min read`;
+  return locale === "es" ? `${minutes} min de lectura` : `${minutes} min read`;
 }
 
 function getHeadingIcon(headingText: string): string {
@@ -58,18 +60,22 @@ function decorateHeadingsAndCallouts(htmlContent: string): string {
   });
 }
 
-export function getPostSlugs(locale: Locale = defaultLocale): string[] {
+function getPublishedPosts(locale: Locale) {
   const blogDirectory = getBlogDirectory(locale);
 
   return fs
     .readdirSync(blogDirectory)
     .filter((fileName) => fileName.endsWith(".md"))
-    .map((fileName) => fileName.replace(/\.md$/, ""));
+    .map((fileName) => readPost(locale, fileName.slice(0, -3)))
+    .filter((post) => post !== null);
 }
 
-export async function getPostBySlug(localeOrSlug: Locale | string = defaultLocale, slugArg?: string): Promise<Post | null> {
-  const locale = slugArg ? (localeOrSlug as Locale) : defaultLocale;
-  const slug = slugArg ?? (localeOrSlug as string);
+export function getPostSlugs(locale: Locale = defaultLocale): string[] {
+  return getPublishedPosts(locale).map((post) => post.slug);
+}
+
+function readPost(locale: Locale, slug: string): Post | null {
+  if (!slug || /[\\/]/.test(slug)) return null;
   const fullPath = path.join(getBlogDirectory(locale), `${slug}.md`);
 
   if (!fs.existsSync(fullPath)) {
@@ -78,9 +84,7 @@ export async function getPostBySlug(localeOrSlug: Locale | string = defaultLocal
 
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = matter(fileContents);
-
-  const processedContent = await remark().use(html).process(content);
-  const contentHtml = decorateHeadingsAndCallouts(processedContent.toString());
+  if (data.draft) return null;
 
   return {
     slug,
@@ -90,40 +94,34 @@ export async function getPostBySlug(localeOrSlug: Locale | string = defaultLocal
     tags: data.tags || [],
     category: data.category || (locale === "es" ? "Operaciones y Reporting" : "Operations & Reporting"),
     featuredImage: data.featuredImage || "",
-    content: contentHtml,
-    readingTime: estimateReadingTime(content),
+    featuredImageAlt: data.featuredImageAlt,
+    featuredProject: data.featuredProject,
+    content,
+    readingTime: estimateReadingTime(content, locale),
   };
 }
 
-export async function getAllPosts(locale: Locale = defaultLocale): Promise<Post[]> {
-  const slugs = getPostSlugs(locale);
-  const posts = await Promise.all(slugs.map((slug) => getPostBySlug(locale, slug)));
+async function renderPost(post: Post): Promise<Post> {
+  const processed = await remark().use(html).process(post.content);
+  return { ...post, content: decorateHeadingsAndCallouts(processed.toString()) };
+}
 
-  return posts
-    .filter((post): post is Post => post !== null)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+export async function getPostBySlug(localeOrSlug: Locale | string = defaultLocale, slugArg?: string): Promise<Post | null> {
+  const locale = slugArg ? (localeOrSlug as Locale) : defaultLocale;
+  const post = readPost(locale, slugArg ?? localeOrSlug);
+  return post ? renderPost(post) : null;
+}
+
+export async function getAllPosts(locale: Locale = defaultLocale): Promise<Post[]> {
+  const posts = await Promise.all(getPublishedPosts(locale).map(renderPost));
+  return posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 export function getAllPostMeta(locale: Locale = defaultLocale): Array<PostMeta & { readingTime: string }> {
-  const slugs = getPostSlugs(locale);
-
-  return slugs
-    .map((slug) => {
-      const fullPath = path.join(getBlogDirectory(locale), `${slug}.md`);
-      const fileContents = fs.readFileSync(fullPath, "utf8");
-      const { data, content } = matter(fileContents);
-
-      return {
-        slug,
-        title: data.title,
-        description: data.description,
-        date: data.date,
-        tags: data.tags || [],
-        category: data.category || (locale === "es" ? "Operaciones y Reporting" : "Operations & Reporting"),
-        featuredImage: data.featuredImage || "",
-        readingTime: estimateReadingTime(content),
-      };
-    })
+  return getPublishedPosts(locale)
+    .map(({ slug, title, description, date, tags, category, featuredImage, featuredImageAlt, featuredProject, readingTime }) => ({
+      slug, title, description, date, tags, category, featuredImage, featuredImageAlt, featuredProject, readingTime,
+    }))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
@@ -150,7 +148,7 @@ export async function getRelatedPosts(
     tags = (tagsOrLimit as string[]) ?? [];
   }
 
-  const posts = await getAllPosts(locale);
+  const posts = getAllPostMeta(locale);
 
   return posts
     .filter((post) => post.slug !== currentSlug)
@@ -160,15 +158,7 @@ export async function getRelatedPosts(
     })
     .sort((a, b) => b.sharedTags - a.sharedTags)
     .slice(0, effectiveLimit)
-    .map(({ post }) => ({
-      slug: post.slug,
-      title: post.title,
-      description: post.description,
-      date: post.date,
-      tags: post.tags,
-      category: post.category,
-      featuredImage: post.featuredImage,
-    }));
+    .map(({ post }) => post);
 }
 
 export async function getBlogFilters(locale: Locale = defaultLocale) {

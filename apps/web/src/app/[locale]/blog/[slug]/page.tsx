@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BlogCard from "@/components/cards/BlogCard";
-import { getAllPosts, getPostBySlug, getPostSlugs, getRelatedPosts } from "@/lib/blog";
+import { getPostBySlug, getPostSlugs, getRelatedPosts } from "@/lib/blog";
 import { isLocale, locales, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/metadata";
 
@@ -13,7 +13,7 @@ type Props = {
 
 const copy: Record<Locale, { back: string; related: string; none: string }> = {
   en: { back: "<- Back to Blog", related: "Related Posts", none: "No related posts available yet." },
-  es: { back: "<- Volver al Blog", related: "Articulos Relacionados", none: "No hay articulos relacionados por el momento." },
+  es: { back: "<- Volver al blog", related: "Artículos relacionados", none: "No hay artículos relacionados por el momento." },
 };
 
 export async function generateStaticParams() {
@@ -27,12 +27,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPostBySlug(locale, slug);
   if (!post) return {};
 
-  return buildMetadata({
+  const metadata = buildMetadata({
     title: post.title,
     description: post.description,
     path: `/blog/${slug}`,
     locale,
   });
+  return {
+    ...metadata,
+    keywords: post.tags,
+    openGraph: {
+      ...metadata.openGraph,
+      type: "article",
+      publishedTime: post.date,
+      tags: post.tags,
+      images: post.featuredImage
+        ? [{ url: post.featuredImage, alt: post.featuredImageAlt ?? post.title }]
+        : metadata.openGraph?.images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
+      images: post.featuredImage ? [post.featuredImage] : metadata.twitter?.images,
+    },
+  };
 }
 
 export default async function BlogDetailPage({ params }: Props) {
@@ -42,41 +61,39 @@ export default async function BlogDetailPage({ params }: Props) {
   const post = await getPostBySlug(locale, slug);
   if (!post) notFound();
 
-  const relatedPosts = await getRelatedPosts(locale, post.slug, post.tags, 3);
-  const allPosts = await getAllPosts(locale);
-  const cards = relatedPosts
-    .map((related) => allPosts.find((postItem) => postItem.slug === related.slug))
-    .filter((postItem): postItem is NonNullable<typeof postItem> => Boolean(postItem));
+  const cards = await getRelatedPosts(locale, post.slug, post.tags, 3);
 
   const text = copy[locale];
 
   return (
     <div className="page-shell max-w-4xl space-y-10 py-14 md:py-20">
-      <Link href={`/${locale}/blog`} className="eyebrow-label text-sm font-medium hover:text-white">
+      <Link href={`/${locale}/blog`} className="eyebrow-label inline-block text-sm font-medium hover:text-white">
         {text.back}
       </Link>
 
-      <article className="section-shell rounded-[2rem] p-8 md:p-10">
+      <article lang={locale} className="section-shell rounded-[2rem] p-5 sm:p-8 md:p-10">
         {post.featuredImage ? (
-          <div className="mb-8 overflow-hidden rounded-[1.5rem] border border-white/8">
+          <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-[1.5rem] border border-white/8">
             <Image
               src={post.featuredImage}
-              alt={post.title}
+              alt={post.featuredImageAlt ?? post.title}
               width={1600}
               height={900}
               className="h-auto w-full object-cover"
-              sizes="(min-width: 1280px) 768px, (min-width: 768px) 90vw, 100vw"
+              sizes="(min-width: 900px) 768px, 90vw"
+              loading="eager"
             />
           </div>
         ) : null}
 
         <p className="eyebrow-label text-[0.72rem] font-semibold uppercase">{post.category}</p>
-        <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-white md:text-5xl">{post.title}</h1>
-        <p className="mt-4 text-sm uppercase tracking-[0.18em] text-slate-500">
+        <h1 className="mt-4 text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">{post.title}</h1>
+        <p className="text-muted mt-4 text-sm">
           {new Date(post.date).toLocaleDateString(locale === "es" ? "es-ES" : "en-US", {
             year: "numeric",
             month: "long",
             day: "numeric",
+            timeZone: "UTC",
           })}{" "}
           - {post.readingTime}
         </p>

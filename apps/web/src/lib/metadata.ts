@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from "next";
 import { defaultLocale, type Locale } from "@/lib/i18n";
-import { getSiteConfig } from "@/lib/site";
+import { getSiteConfig, portrait } from "@/lib/site";
 
 export function buildMetadata({
   title,
@@ -17,8 +17,10 @@ export function buildMetadata({
   const localizedPath = path.startsWith("/") ? path : `/${path}`;
   const absoluteUrl = `${siteConfig.url}/${locale}${localizedPath === "/" ? "" : localizedPath}`;
 
+  const pageTitle = title.replace(/ \| Carlos San Miguel( Ortega)?$/, "");
+  const socialTitle = `${pageTitle} | ${siteConfig.name}`;
   return {
-    title,
+    title: pageTitle,
     description,
     applicationName: siteConfig.name,
     authors: [{ name: siteConfig.name }],
@@ -33,7 +35,8 @@ export function buildMetadata({
       },
     },
     openGraph: {
-      title,
+      title: socialTitle,
+      images: [portrait],
       description,
       url: absoluteUrl,
       siteName: siteConfig.name,
@@ -42,7 +45,8 @@ export function buildMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: socialTitle,
+      images: [portrait],
       description,
     },
   };
