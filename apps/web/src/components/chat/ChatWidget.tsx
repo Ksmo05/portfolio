@@ -43,9 +43,9 @@ const copy: Record<Locale, ChatCopy> = {
     title: "Carlos AI Assistant",
     status: "Usually replies instantly",
     welcome:
-      "Hi, I can help you explore Carlos' profile, experience, projects and ways to get in touch.",
+      "Hi! I can tell you about Carlos’ work at Palladium, his projects or how to get in touch.",
     helper: "Start with a suggested question or write your own message.",
-    headerHelper: "Ask about experience, projects, profile strengths for a role, or open a direct contact conversation.",
+    headerHelper: "Try asking: How does Carlos handle purchasing issues in SAP?",
     guidedPromptsLabel: "Guided prompts",
     assistantLabel: "Assistant",
     userLabel: "You",
@@ -83,34 +83,34 @@ const copy: Record<Locale, ChatCopy> = {
     title: "Carlos AI Assistant",
     status: "Normalmente responde al instante",
     welcome:
-      "Hola, puedo ayudarte a descubrir el perfil de Carlos, su experiencia, sus proyectos y las formas de contacto.",
+      "¡Hola! Puedo contarte qué hace Carlos en Palladium, enseñarte sus proyectos o ayudarte a contactar con él.",
     helper: "Empieza con una sugerencia o escribe tu propio mensaje.",
-    headerHelper: "Pregunta por experiencia, proyectos, donde puede aportar en un rol o abre contacto directo.",
+    headerHelper: "Por ejemplo: ¿Cómo gestiona Carlos las incidencias de compras en SAP?",
     guidedPromptsLabel: "Sugerencias guiadas",
     assistantLabel: "Asistente",
-    userLabel: "Tu",
+    userLabel: "Tú",
     placeholder: "Escribe tu mensaje...",
     openLabel: "Abrir chat",
     closeLabel: "Cerrar chat",
-    resetLabel: "Reiniciar conversacion",
-    sendingLabel: "Carlos AI Assistant esta escribiendo...",
+    resetLabel: "Reiniciar conversación",
+    sendingLabel: "Carlos AI Assistant está escribiendo...",
     fallbackError:
-      "No puedo conectar con el asistente ahora mismo. Intentalo de nuevo en unos segundos o escribeme por WhatsApp.",
+      "No puedo conectar con el asistente ahora mismo. Inténtalo de nuevo en unos segundos o escríbeme por WhatsApp.",
     quickActions: [
       {
         id: "projects",
         label: "Ver proyectos",
-        prompt: "Muestrame los proyectos mas relevantes de Carlos y explica como se relacionan con operaciones, datos e IA practica.",
+        prompt: "Muéstrame los proyectos más relevantes de Carlos y explica cómo se relacionan con operaciones, datos e IA práctica.",
       },
       {
         id: "about",
-        label: "Sobre mi",
-        prompt: "Cuentame el perfil profesional de Carlos, su experiencia y sus puntos fuertes en operaciones y soporte de negocio.",
+        label: "Sobre Carlos",
+        prompt: "Cuéntame el perfil profesional de Carlos, su experiencia y sus puntos fuertes en operaciones y soporte de negocio.",
       },
       {
         id: "fit",
         label: "Aporte por rol",
-        prompt: "Que tipo de rol o equipo podria aprovechar mejor el perfil de Carlos segun su trayectoria?",
+        prompt: "¿Qué tipo de rol o equipo podría aprovechar mejor el perfil de Carlos según su trayectoria?",
       },
       {
         id: "contact",
@@ -145,7 +145,7 @@ const WHATSAPP_URL = "https://wa.me/34691068400";
 
 
 function getWhatsAppCtaLabel(locale: Locale) {
-  return locale === "es" ? "Abrir conversacion en WhatsApp" : "Open WhatsApp chat";
+  return locale === "es" ? "Abrir conversación en WhatsApp" : "Open WhatsApp chat";
 }
 
 function renderMessageContent(content: string, locale: Locale): ReactNode[] {

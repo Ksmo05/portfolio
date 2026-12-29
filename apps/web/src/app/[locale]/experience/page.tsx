@@ -21,7 +21,7 @@ const copy: Record<Locale, { eyebrow: string; title: string; desc: string; panel
   es: {
     eyebrow: "Experiencia",
     title: "Experiencia Profesional",
-    desc: "De la atención al cliente y el trabajo administrativo al soporte funcional de SAP en Compras en Palladium Hotel Group.",
+    desc: "De la atención al cliente y la contratación pública al soporte de compras en SAP para hoteles y proveedores.",
     panel: "En cada etapa he trabajado con personas, procesos e información para resolver incidencias y mejorar la coordinación entre equipos.",
     btn1: "Ver Perfil Profesional",
     btn2: "Ver Formación",
@@ -52,7 +52,7 @@ export default async function ExperiencePage({ params }: Props) {
 
   return (
     <div className="page-shell space-y-10 py-14 md:py-20">
-      <SectionHeader eyebrow={text.eyebrow} title={text.title} description={text.desc} />
+      <SectionHeader as="h1" eyebrow={text.eyebrow} title={text.title} description={text.desc} />
       <ExperienceTimeline entries={entries} />
       <div className="section-shell rounded-[2rem] p-6 md:p-8">
         <p className="text-muted text-sm leading-7">{text.panel}</p>

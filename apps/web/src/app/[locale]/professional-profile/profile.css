@@ -1,0 +1,54 @@
+@media print {
+  html:has(.profile-sheet),
+  body:has(.profile-sheet) {
+    color-scheme: light;
+    background: white;
+    min-height: auto;
+  }
+
+  body:has(.profile-sheet) > :not(:has(main)),
+  body:has(.profile-sheet) > div > :not(main) {
+    display: none;
+  }
+
+  body:has(.profile-sheet) > div:has(main) {
+    display: block;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .profile-sheet {
+    padding: 0;
+    --primary: #785314;
+    --text: #12182a;
+    --text-muted: #313749;
+    --accent: #62430e;
+    --border: #bec4cf;
+    color: var(--text);
+  }
+
+  .profile-sheet .section-shell {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 12pt;
+  }
+
+  .profile-sheet :is(section, header) {
+    break-inside: avoid;
+  }
+
+  .profile-sheet :is(p, a, ul) {
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .profile-sheet h1 { font-size: 26pt; }
+  .profile-sheet h2 { font-size: 16pt; }
+  .profile-sheet .eyebrow-label { font-size: 8pt; }
+  .profile-sheet :is(h1, h2, p, ul) { margin-block: 4pt; }
+  .profile-sheet li { margin-block: 2pt; }
+  .profile-sheet > div > * { margin-block: 0 12pt; }
+  .profile-sheet .grid { grid-template-columns: 1fr 1fr; gap: 14pt; padding-top: 6pt; }
+  .profile-sheet ul.grid { grid-template-columns: 1fr; gap: 2pt; padding: 0; }
+}

@@ -83,7 +83,7 @@ const copy: Record<
     toolsTitle: "Tools and platforms",
     toolsDesc: "I support SAP S/4HANA and Ariba users. My previous roles also involved Coupa, reporting in Excel and Qlik Sense, and case tracking in Salesforce.",
     viewExperience: "View Experience",
-    profileButton: "Professional Profile",
+    profileButton: "60-second profile",
     capabilities: ["Procure-to-Pay", "SAP S/4HANA & Ariba", "KPI reporting", "Process improvement", "Digital tools & AI"],
   },
   es: {
@@ -126,7 +126,7 @@ const copy: Record<
     toolsTitle: "Herramientas y plataformas",
     toolsDesc: "Doy soporte a usuarios de SAP S/4HANA y Ariba. También he trabajado con Coupa, Excel y Qlik Sense para compras e informes y con Salesforce para gestionar incidencias.",
     viewExperience: "Ver Experiencia",
-    profileButton: "Perfil Profesional",
+    profileButton: "Perfil en 60 segundos",
     capabilities: ["Ciclo de compras P2P", "SAP S/4HANA y Ariba", "Indicadores e informes", "Mejora de procesos", "Herramientas digitales e IA"],
   },
 };

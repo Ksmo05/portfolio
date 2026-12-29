@@ -81,8 +81,8 @@ THEME_RULES = [
 ]
 
 CURRENT_ROLE = {
-    "en": "Since September 2026, Carlos has worked at Palladium Hotel Group as Procurement Key User Sr.Advisor EMEA in Pozuelo de Alarcón, Madrid. He supports SAP S/4HANA and SAP Ariba users and coordinates with Purchasing and Finance to resolve issues across the Procure-to-Pay cycle.",
-    "es": "Desde septiembre de 2026, Carlos trabaja en Palladium Hotel Group como Procurement Key User Sr.Advisor EMEA en Pozuelo de Alarcón, Madrid. Da soporte a usuarios de SAP S/4HANA y SAP Ariba y se coordina con Compras y Finanzas para resolver incidencias del ciclo de compra a pago.",
+    "en": "Since September 2026, Carlos has worked as Procurement Key User Sr.Advisor EMEA at Palladium Hotel Group in Pozuelo de Alarcón, Madrid. He helps hotel teams, buyers and suppliers resolve purchasing issues in SAP S/4HANA and SAP Ariba.",
+    "es": "Desde septiembre de 2026, Carlos trabaja como Procurement Key User Sr.Advisor EMEA en Palladium Hotel Group, en Pozuelo de Alarcón, Madrid. Ayuda a los equipos de los hoteles, a Compras y a proveedores a resolver incidencias en SAP S/4HANA y SAP Ariba.",
 }
 
 RPC_ROLE = {
@@ -91,13 +91,39 @@ RPC_ROLE = {
 }
 
 PROFILE_SUMMARY = {
-    "en": "Carlos combines procurement operations, SAP support and data analysis. At Palladium Hotel Group he helps teams resolve purchasing issues across EMEA. He also explores practical uses of AI to simplify everyday work.",
-    "es": "Carlos combina operaciones de compras, soporte en SAP y análisis de datos. En Palladium Hotel Group ayuda a resolver incidencias de compras en EMEA. También explora usos prácticos de la IA para simplificar el trabajo diario.",
+    "en": "Carlos combines procurement operations, SAP user support and data analysis. At Palladium Hotel Group he helps hotels and suppliers resolve purchasing issues. He also uses AI in personal projects to explore how to prevent problems from recurring.",
+    "es": "Carlos combina operaciones de compras, soporte funcional SAP y análisis de datos. En Palladium Hotel Group ayuda a hoteles y proveedores a resolver incidencias de compras. En sus proyectos personales explora cómo usar la IA para prevenir problemas recurrentes.",
+}
+
+ENGLISH_STUDIES = {
+    "en": "Carlos is currently taking a B2 English course at Easy Peasy. His goal is to reach C1.",
+    "es": "Carlos está cursando un B2 de inglés en Easy Peasy. Su objetivo es alcanzar el C1.",
+}
+
+PROCUREMENT_SUPPORT = {
+    "en": {
+        "tickets": "In his procurement role at Palladium, Carlos helps users with access, request status and known SAP issues. Each ticket is categorised and prioritised. Complex cases go to IT, but follow-up continues until the issue is resolved.",
+        "suppliers": "At Palladium, the role covers onboarding suppliers in Europe and tracking their progress from qualification through to invoice and payment status. The focus is on helping suppliers find out where a request stands.",
+        "data": "The role includes supporting the Master Data Advisor on supplier records. The profile does not specify which fields Carlos can change or approve.",
+        "training": "The Palladium role includes helping new and existing users learn purchasing procedures, in person and online. Frequent questions feed into guides and FAQs. Recurring issues are flagged for a closer look at the process.",
+        "fit": "Carlos is particularly suited to procurement operations and functional SAP support. At Palladium he helps hotel teams and suppliers resolve purchasing issues. At rpc España he tracked KPIs in Excel and Qlik Sense for Spain and Portugal. That combination helps him spot patterns behind individual tickets.",
+        "jira": "Carlos tracks procurement requests and follows up on escalations to IT. His profile does not confirm hands-on experience with Jira or a Jira certification.",
+        "languages": ENGLISH_STUDIES["en"] + " His profile does not specify a level in Italian or Portuguese.",
+    },
+    "es": {
+        "tickets": "En Palladium, Carlos ayuda a resolver dudas sobre accesos, solicitudes e incidencias en SAP. El equipo de Compras clasifica cada caso y le asigna una prioridad. Si lo deriva a IT, sigue pendiente de la incidencia hasta que se resuelve.",
+        "suppliers": "En Palladium, el puesto incluye acompañar a los proveedores en Europa desde el alta y la homologación hasta la consulta del estado de las facturas y los pagos. El objetivo es que cada proveedor sepa en qué punto está su solicitud.",
+        "data": "El puesto incluye dar apoyo al Master Data Advisor en cuestiones de datos de proveedores. El perfil no detalla qué datos puede modificar o aprobar Carlos.",
+        "training": "En Palladium, el puesto incluye formar a usuarios nuevos y actuales en los procesos de compras, tanto en persona como en línea. Las dudas frecuentes sirven para preparar guías y las incidencias que se repiten se trasladan al equipo para revisar el proceso.",
+        "fit": "Carlos puede aportar especialmente en operaciones de compras y soporte funcional SAP. En Palladium ayuda a hoteles y proveedores a resolver incidencias. En rpc España analizó indicadores de España y Portugal con Excel y Qlik Sense. Esa combinación le permite detectar qué problemas se repiten y dónde revisar el proceso.",
+        "jira": "El perfil de Carlos recoge el seguimiento de incidencias de compras y su derivación a IT, pero no confirma experiencia directa ni certificaciones en Jira.",
+        "languages": ENGLISH_STUDIES["es"] + " No consta un nivel de italiano ni de portugués.",
+    },
 }
 
 P2P_SUPPORT = {
-    "en": "At Palladium Hotel Group, Carlos follows purchase requisitions, orders, receipts and invoices. He reviews approvals, identifies recurring issues and proposes improvements. His functional focus includes SAP S/4HANA, SAP MM and SAP Ariba.",
-    "es": "En Palladium Hotel Group, Carlos hace seguimiento de solicitudes, pedidos, recepciones y facturas. Revisa aprobaciones, identifica incidencias recurrentes y propone mejoras. Su ámbito funcional incluye SAP S/4HANA, SAP MM y SAP Ariba.",
+    "en": "At Palladium Hotel Group, Carlos follows purchase requisitions, orders, receipts and invoices. He checks approvals with Purchasing and Finance and flags recurring issues for review. His functional focus includes SAP S/4HANA, SAP MM and SAP Ariba.",
+    "es": "En Palladium Hotel Group, Carlos hace seguimiento de solicitudes, pedidos, recepciones y facturas. Revisa las aprobaciones con Compras y Finanzas y propone mejoras cuando detecta incidencias recurrentes. Su ámbito funcional incluye SAP S/4HANA, SAP MM y SAP Ariba.",
 }
 
 SUPPLIER_CASE = "procurement-supplier-support"
@@ -105,14 +131,14 @@ SUPPLIER_TITLE = "Procurement Supplier Support"
 SUPPLIER_FACTS = {
     "es": {
         "overview": "Procurement Supplier Support es una herramienta personal de Carlos para gestionar incidencias entre SAP S/4HANA y SAP Ariba. Combina un formulario guiado, una base de conocimiento y un panel de seguimiento.",
-        "metrics": "El panel mide las incidencias abiertas, el tiempo de resolución, los proveedores con más casos abiertos y el porcentaje de incidencias resueltas fuera de SAP Ariba. Carlos busca reducir ese porcentaje sin alargar los plazos.",
+        "metrics": "El panel mide las incidencias abiertas, el tiempo de resolución, los proveedores con más casos abiertos y el porcentaje de incidencias resueltas fuera de SAP Ariba. Carlos busca reducir ese porcentaje sin alargar los plazos. No hay una reducción cuantificada publicada.",
         "design": "Carlos diseñó el flujo de resolución en draw.io. Con ayuda de Copilot generó HTML y JavaScript y trabajó con el código en Visual Studio Code.",
         "scope": "Es una iniciativa personal, no una implantación oficial de Palladium Hotel Group. La herramienta guía el diagnóstico. Carlos hace las comprobaciones en SAP S/4HANA y SAP Ariba y decide cómo resolver cada caso.",
         "training": "El siguiente paso que plantea Carlos es identificar qué formación ayudaría a proveedores y usuarios internos y comparar la frecuencia de incidencias antes y después de cada sesión.",
     },
     "en": {
         "overview": "Procurement Supplier Support is Carlos’ personal tool for managing issues across SAP S/4HANA and SAP Ariba. It combines a guided form, a knowledge base and a dashboard.",
-        "metrics": "The dashboard tracks open issues, resolution time, suppliers with the most open cases and the percentage of issues resolved outside SAP Ariba. Carlos wants to reduce that percentage without increasing resolution times.",
+        "metrics": "The dashboard tracks open issues, resolution time, suppliers with the most open cases and the percentage of issues resolved outside SAP Ariba. Carlos wants to reduce that percentage without increasing resolution times. The project does not report a measured reduction.",
         "design": "Carlos mapped the resolution workflow in draw.io. He used Copilot to help generate HTML and JavaScript and worked with the code in Visual Studio Code.",
         "scope": "This is a personal initiative, not an official Palladium Hotel Group rollout. The tool guides the investigation. Carlos performs the checks in SAP S/4HANA and SAP Ariba and decides how to resolve each case.",
         "training": "Carlos plans to identify training needs for suppliers and internal users, then compare how often issues recur before and after each session.",
@@ -122,12 +148,14 @@ SUPPLIER_FACTS = {
 CHAT_PROFILE_FACTS = {
     "en": [
         PROFILE_SUMMARY["en"], CURRENT_ROLE["en"], P2P_SUPPORT["en"], RPC_ROLE["en"],
+        " ".join(PROCUREMENT_SUPPORT["en"].values()),
         " ".join(SUPPLIER_FACTS["en"].values()),
         "His earlier work included solar financing at Endesa, public procurement in Madrid, banking, customer service and remote support.",
         "His personal projects include dashboards and AI-assisted digital tools. Do not present him as a software engineer or claim employer endorsement.",
     ],
     "es": [
         PROFILE_SUMMARY["es"], CURRENT_ROLE["es"], P2P_SUPPORT["es"], RPC_ROLE["es"],
+        " ".join(PROCUREMENT_SUPPORT["es"].values()),
         " ".join(SUPPLIER_FACTS["es"].values()),
         "Antes trabajó en financiación solar en Endesa, contratación pública en Madrid, banca, atención al cliente y soporte remoto.",
         "Sus proyectos personales incluyen cuadros de mando y herramientas digitales creadas con ayuda de IA. No lo presentes como desarrollador tradicional ni atribuyas a su empresa la aprobación de sus proyectos.",
@@ -141,6 +169,7 @@ PORTFOLIO_ROLE_FACTS = {
             "Bachelor's Degree in Business Administration at Universidad Rey Juan Carlos, with an academic foundation in business management, organizational processes, finance, and operational decision-making.",
             "Higher Technician in Network Systems Administration (ASIR) at Universidad Europea, focused on systems administration, infrastructure fundamentals, and IT support environments.",
             "University certificate in cybersecurity, AI and big data, financial accounting training at Experis Academy, SAP S/4HANA Sourcing and Procurement course completion and B2 English at Escuela Oficial de Idiomas.",
+            ENGLISH_STUDIES["en"],
             "Additional certifications in Generative AI and AI integration for business strategy, reinforcing analytical and digital capabilities applied to operations contexts.",
         ],
         "previous_experience": [
@@ -158,6 +187,7 @@ PORTFOLIO_ROLE_FACTS = {
             "Grado en Administracion y Direccion de Empresas en la Universidad Rey Juan Carlos, con base academica en gestion empresarial, procesos organizativos, finanzas y toma de decisiones operativas.",
             "Tecnico Superior en Administracion de Sistemas en Red (ASIR) en la Universidad Europea, con formacion en administracion de sistemas, fundamentos de infraestructura y entornos de soporte TI.",
             "Certificado universitario en ciberseguridad, IA y big data, contabilidad financiera en Experis Academy, curso de SAP S/4HANA Sourcing and Procurement e inglés B2 en la Escuela Oficial de Idiomas.",
+            ENGLISH_STUDIES["es"],
             "Certificaciones complementarias en IA generativa e integracion de IA en estrategia empresarial, orientadas a reforzar capacidades analiticas y digitales aplicadas a entornos operativos.",
         ],
         "previous_experience": [
@@ -287,7 +317,7 @@ ROLE_REPLY_FACTS = {
         "business-analyst": "It can make sense if the role is business-oriented. His profile fits best when analysis is connected to operations, reporting, dashboards, and process visibility rather than purely technical analytics.",
         "kpi-dashboard": "Yes, he could contribute in KPI or dashboard-focused roles, especially where data visibility needs to support business follow-up and operational decisions.",
         "process-improvement": "Yes, that makes sense. His profile is well aligned with roles focused on process visibility, structured follow-up, reporting, and practical improvement opportunities.",
-        "purchasing-support": "Yes, especially because his recent experience includes Purchasing support, SAP-related follow-up, reporting, and coordination in a BMW-related environment.",
+        "purchasing-support": PROCUREMENT_SUPPORT["en"]["fit"],
         "aftersales-support": "His earlier automotive experience at rpc España and his background in issue handling could help in an aftersales support role.",
         "sales-operations": "Potentially yes, especially in roles that combine business support, reporting, KPI follow-up, and coordination rather than pure sales execution.",
         "data-reporting-support": "Yes, that is a very natural fit. His profile is strong in data visibility, reporting support, dashboards, and structured operational follow-up.",
@@ -307,7 +337,7 @@ ROLE_REPLY_FACTS = {
         "business-analyst": "Puede tener sentido si el rol es orientado a negocio. Su perfil encaja mejor cuando el analisis esta conectado con operaciones, reporting, dashboards y visibilidad de procesos, mas que con analitica puramente tecnica.",
         "kpi-dashboard": "Si, podria aportar en roles centrados en KPI o dashboards, sobre todo cuando la visibilidad de datos tenga que apoyar el seguimiento del negocio y la operativa.",
         "process-improvement": "Si, tiene sentido. Su perfil esta bastante alineado con roles de visibilidad de procesos, seguimiento estructurado, reporting y mejora practica de la operativa.",
-        "purchasing-support": "Si, especialmente porque su experiencia reciente incluye soporte a Purchasing, seguimiento relacionado con SAP, reporting y coordinacion en un entorno vinculado a BMW.",
+        "purchasing-support": PROCUREMENT_SUPPORT["es"]["fit"],
         "aftersales-support": "La experiencia previa de Carlos en automoción en rpc España y la gestión de incidencias pueden ser útiles en soporte de posventa.",
         "sales-operations": "Podria tener sentido, sobre todo en funciones que combinen soporte a negocio, reporting, KPIs y coordinacion, mas que venta pura.",
         "data-reporting-support": "Si, ese es un encaje muy natural. Su perfil es fuerte en visibilidad de datos, soporte a reporting, dashboards y seguimiento operativo estructurado.",
@@ -407,11 +437,13 @@ def language_scores(text: str) -> tuple[int, int]:
         "experiencia", "contacto", "contactar", "encaje", "operaciones", "proceso", "procesos",
         "datos", "mostrar", "muestrame", "como", "por", "que", "hablame", "cuentame", "espanol",
         "ahora", "sigue", "seguimos", "mas", "relevantes", "rol", "roles", "incidencias", "proveedores",
+        "compras", "proveedor", "incidencia", "maneja", "utiliza", "idiomas", "trabaja",
     }
     en_terms = {
         "hello", "thanks", "want", "need", "can", "could", "profile", "summary", "projects",
         "experience", "contact", "fit", "operations", "process", "processes", "data", "show",
         "about", "why", "how", "english", "continue", "relevant", "role", "roles", "please", "what", "issues", "suppliers",
+        "does", "supplier", "purchasing", "escalate", "languages",
     }
     es_score = len(tokens & es_terms)
     en_score = len(tokens & en_terms)
@@ -1619,25 +1651,77 @@ def build_tools_intent_reply(
     return f"{base_fact} {stack_line} {intent_tail}"
 
 
-def supplier_case_reply(submission: InboxSubmission, text: str, language: str) -> str | None:
-    if detect_whatsapp_request(text) or re.search(r"\b(contact\w*|hablar con carlos|talk to carlos|email|correo)\b", text):
-        return None
+def explicit_contact_topic(text: str) -> str | None:
+    if detect_whatsapp_request(text):
+        return "whatsapp"
+    if re.search(r"\b(contact|contactar\w*|contacto|hablar con carlos|talk to carlos|email|correo|reach out)\b", text):
+        return "contact"
+    return None
 
-    named = "supplier support" in text or SUPPLIER_CASE in text
-    procurement_project = (
-        any(term in text for term in ("ariba", "s/4hana", "procurement", "p2p", "compras"))
-        and any(term in text for term in ("proyecto", "project", "caso practico", "case study", "articulo", "article"))
+
+def is_procurement_project(text: str) -> bool:
+    if SUPPLIER_TITLE.lower() in text or SUPPLIER_CASE in text:
+        return True
+    if re.search(r"\b(fuera de|outside(?: of)?) (?:sap )?ariba\b", text):
+        return True
+    # "Supplier support" by itself is also a professional responsibility.
+    if re.search(r"\b(incidencias?|issues?|incidents?)\b", text) and re.search(
+        r"\b(panel|dashboard|metricas|metrics|indicadores|kpis?|herramienta personal|personal tool)\b", text
+    ):
+        return True
+    return (
+        any(term in text for term in ("ariba", "s/4hana", "procurement", "p2p", "compras", "supplier support", "proveedores"))
+        and re.search(r"\b(proyecto|project|caso practico|case study|articulo|article|personal tool|herramienta personal)\b", text) is not None
     )
-    # Only use the last assistant reply as context, not an earlier project in the thread.
-    previous = next((m.get("content", "") for m in reversed(submission.messages or []) if m.get("role") == "assistant"), "")
+
+
+def procurement_question(text: str, previous: str) -> str | None:
+    if detect_specific_experience_key(text) or re.search(r"\b(antes de|before) palladium\b", text):
+        return None
+    if re.search(r"\bjira\b", text):
+        return "jira"
+    if re.search(r"\b(idiomas|languages|italiano|italian|portugues|portuguese)\b", text):
+        return "languages"
+    if re.search(r"\b(datos maestros|master data)\b", text):
+        return "data"
+    if re.search(r"\b(key user|usuario clave|compras|procurement|purchasing|sap)\b", text) and re.search(
+        r"\b(aporta\w*|fortalezas|candidato|vacante|fit|strengths|candidate|contribute|suitable)\b", text
+    ):
+        return "fit"
+    if ("palladium" in text or "Palladium" in previous) and re.search(r"\b(formacion|training)\b", text):
+        if not re.search(r"\b(academica|academic|estudios|studies|curso|course)\b", text):
+            return "training"
+    if re.search(
+        r"\b(formar a|forma a|formacion (?:a|para|de) (?:los )?(?:usuarios|proveedores)|capacita\w*|"
+        r"train(?:s|ing)? (?:new |internal )?(?:users|suppliers)|user training|faqs?|guias|"
+        r"incidencias recurrentes|recurring issues|recurring incidents)\b", text
+    ):
+        return "training"
+    if re.search(r"\b(web|portfolio|chat|app|pagina|website)\b", text) and not re.search(r"\b(sap|ariba|compras|procurement)\b", text):
+        return None
+    if re.search(
+        r"\b(incidencias?|tickets?|escal\w* a (?:it|ti)|escalado|escalat\w+|triage|prioriza\w*|"
+        r"accesos?|issues?|incidents?|request status|estado de (?:las )?solicitudes)\b", text
+    ):
+        return "tickets"
+    if re.search(r"\b(proveedor(?:es)?|suppliers?|vendors?|homologacion|onboarding|estado de (?:los )?pagos|payment status)\b", text):
+        return "suppliers"
+    if re.search(r"\b(purchase (?:requests?|requisitions?|orders?)|solicitud(?:es)? de compra|pedidos?|aprobaciones|approvals?)\b", text):
+        return "p2p"
+    if re.search(r"\b(key user|usuario clave|hotels?|hoteles|funciones principales|main responsibilities)\b", text):
+        return "current-role"
+    return None
+
+
+def supplier_case_reply(text: str, language: str, previous: str, procurement_project: bool) -> str | None:
     follow_up = SUPPLIER_CASE in previous or (
         SUPPLIER_TITLE in previous and any(term in text for term in ("el primero", "first one", "first project", "el de compras"))
     )
-    if not (named or procurement_project or follow_up):
+    if not (procurement_project or follow_up):
         return None
 
     section = "overview"
-    if any(term in text for term in ("indicador", "mide", "metric", "kpi", "dashboard", "panel", "measure", "track", "porcentaje", "fuera de", "outside")):
+    if any(term in text for term in ("indicador", "mide", "tiempo de resolucion", "resolution time", "metric", "kpi", "dashboard", "panel", "measure", "track", "porcentaje", "percentage", "fuera de", "outside")):
         section = "metrics"
     elif any(term in text for term in ("desarroll", "diseno", "constru", "built", "build", "codigo", "code", "copilot", "draw.io", "tecnolog", "technolog", "flujograma")):
         section = "design"
@@ -1645,7 +1729,7 @@ def supplier_case_reply(submission: InboxSubmission, text: str, language: str) -
         section = "training"
     elif any(term in text for term in ("integra", "automat", "conect", "connect", "oficial", "official", "palladium", "implant", "funciona", "how does", "personal")):
         section = "scope"
-    elif not (named or procurement_project) and not any(term in text for term in ("el primero", "first one", "first project", "el de compras", "resum", "summar", "enlace", "link")):
+    elif not procurement_project and not any(term in text for term in ("el primero", "first one", "first project", "el de compras", "resum", "summar", "enlace", "link")):
         return None
 
     return f"{SUPPLIER_FACTS[language][section]}\n\nhttps://carlossm.com/{language}/blog/{SUPPLIER_CASE}"
@@ -1656,10 +1740,38 @@ def maybe_build_profile_grounded_analysis(submission: InboxSubmission) -> Messag
     topic = detect_profile_grounding_topic(normalized_text)
     language = normalize_locale_value(submission.locale) or detect_language(submission.message or "")
 
-    case_reply = supplier_case_reply(submission, normalized_text, language)
+    if explicit_contact_topic(normalized_text):
+        return None
+
+    # Use only the last answer so an old article cannot capture a new question about the job.
+    previous = next((m.get("content", "") for m in reversed(submission.messages or []) if m.get("role") == "assistant"), "")
+    project = is_procurement_project(normalized_text)
+    job = re.search(r"\b(palladium|puesto actual|current role|key user|usuario clave)\b", normalized_text)
+    if job and not re.search(r"\b(oficial|official|implantacion|rollout|herramienta|tool)\b", normalized_text):
+        previous = ""
+    english_studies = re.search(
+        r"\b(easy peasy|b2|c1|nivel de ingles|ingles de carlos|habla ingles|estudia ingles|curso de ingles|"
+        r"english level|level of english|speak english|his english|english course|studying english)\b",
+        normalized_text,
+    )
+    if not english_studies and SUPPLIER_CASE in previous and re.search(r"\b(training|formacion|porcentaje|percentage|metricas|metrics|mide|measure)\b", normalized_text):
+        project = True
+    support = None if project else procurement_question(normalized_text, previous)
+    case_reply = None if support else supplier_case_reply(normalized_text, language, previous, project)
     if case_reply:
         topic = SUPPLIER_CASE
         reply_text = case_reply
+    elif english_studies:
+        topic = "education"
+        reply_text = ENGLISH_STUDIES[language]
+    elif support:
+        topic = "role-fit" if support == "fit" else "current-role"
+        if support == "current-role":
+            reply_text = CURRENT_ROLE[language]
+        elif support == "p2p":
+            reply_text = P2P_SUPPORT[language]
+        else:
+            reply_text = PROCUREMENT_SUPPORT[language][support]
     elif topic:
         if topic == "previous-experience" and "rpc" in normalized_text:
             reply_text = build_previous_experience_reply(language, before_rpc=True)
@@ -1673,6 +1785,7 @@ def maybe_build_profile_grounded_analysis(submission: InboxSubmission) -> Messag
             SUPPLIER_CASE: (SUPPLIER_CASE, "Projects", SUPPLIER_TITLE),
             "name": ("name", "Name", "Name question"),
             "current-role": ("current-role", "Current Role", "Current role question"),
+            "role-fit": ("role-fit", "Role strengths", "Procurement role strengths"),
             "education": ("education", "Education", "Education question"),
             "previous-experience": ("previous-experience", "Previous Experience", "Previous experience question"),
         }
@@ -2167,7 +2280,7 @@ def detect_chat_topic(normalized_text: str) -> str:
         return "experience"
     if any(term in normalized_text for term in {"fit", "role", "roles", "encaje", "puesto", "perfil"}):
         return "fit"
-    if any(term in normalized_text for term in {"ai", "automation", "workflow", "productivity", "ia", "automatizacion", "productividad"}):
+    if re.search(r"\b(ai|ia|automation|workflow|workflows|productivity|automatizacion|productividad)\b", normalized_text):
         return "practical-ai"
     if any(term in normalized_text for term in {"about", "who is", "what does", "profile", "sobre", "quien es", "que hace"}):
         return "profile"
@@ -2516,15 +2629,7 @@ def build_role_fit_reply(language: str, role_key: str | None) -> str:
     if role_key and role_key in localized:
         return localized[role_key]
 
-    if language == "es":
-        return (
-            "Carlos podria aportar especialmente en puestos de operaciones, reporting, soporte de negocio, "
-            "coordinacion de procesos o analisis operativo."
-        )
-    return (
-        "Carlos could contribute especially well in roles related to operations, reporting, business support, "
-        "process coordination, or operational analysis."
-    )
+    return PROCUREMENT_SUPPORT[language]["fit"]
 
 
 def build_guided_options(language: str, intent: str) -> str:
@@ -2585,16 +2690,7 @@ def build_previous_experience_reply(language: str, *, before_rpc: bool = False) 
 
 
 def build_current_role_reply(language: str) -> str:
-    base = PORTFOLIO_ROLE_FACTS.get(language, PORTFOLIO_ROLE_FACTS["en"])["current_role"]
-    if language == "es":
-        return (
-            base
-            + "\n\nSi quieres, tambien puedo resumir sus funciones principales o explicarte como se conecta ese rol con su perfil general."
-        )
-    return (
-        base
-        + "\n\nIf you want, I can also summarise his main responsibilities or explain how that role fits his broader profile."
-    )
+    return PORTFOLIO_ROLE_FACTS.get(language, PORTFOLIO_ROLE_FACTS["en"])["current_role"]
 
 
 def build_name_reply(language: str) -> str:
@@ -2842,8 +2938,10 @@ def generate_chat_reply(submission: InboxSubmission, analysis: MessageAnalysis, 
     topic = detect_chat_topic(normalized)
     if analysis.theme_slug == SUPPLIER_CASE:
         topic = "projects"
-    elif analysis.theme_slug in {"current-role", "education", "previous-experience", "specific-experience"}:
+    elif analysis.theme_slug in {"current-role", "education", "previous-experience", "specific-experience", "role-fit"}:
         topic = analysis.theme_slug
+    elif contact_topic := explicit_contact_topic(normalized):
+        topic = contact_topic
     role_key = detect_role_focus(normalized)
     contact_ready = detect_contact_readiness(normalized)
     guided_mode = needs_guided_next_step(normalized, topic)
@@ -2876,10 +2974,12 @@ def generate_chat_reply(submission: InboxSubmission, analysis: MessageAnalysis, 
         meta.update(reply_type="grounded", whatsapp_handoff=False)
         return analysis.reply_text, "chat-grounded-supplier-support", meta
 
-    if analysis.theme_slug in {"name", "current-role", "education", "previous-experience", "specific-experience", "tools"} and analysis.reply_text:
+    if analysis.theme_slug in {"name", "current-role", "education", "previous-experience", "specific-experience", "role-fit", "tools"} and analysis.reply_text:
         grounded_path = f"chat-grounded-{analysis.theme_slug}"
         grounded_meta = dict(meta)
         grounded_meta["reply_type"] = "grounded"
+        if analysis.theme_slug in {"current-role", "role-fit"}:
+            grounded_meta["whatsapp_handoff"] = False
         return analysis.reply_text, grounded_path, grounded_meta
 
     if detect_conversation_close_intent(normalized):

@@ -109,9 +109,9 @@ class ChatMetricsTests(unittest.TestCase):
                 "I would like to contact Carlos to discuss an opportunity or project.",
             ],
             "es": [
-                "Muestrame los proyectos mas relevantes de Carlos y explica como se relacionan con operaciones, datos e IA practica.",
-                "Cuentame el perfil profesional de Carlos, su experiencia y sus puntos fuertes en operaciones y soporte de negocio.",
-                "Que tipo de rol o equipo podria aprovechar mejor el perfil de Carlos segun su trayectoria?",
+                "Muéstrame los proyectos más relevantes de Carlos y explica cómo se relacionan con operaciones, datos e IA práctica.",
+                "Cuéntame el perfil profesional de Carlos, su experiencia y sus puntos fuertes en operaciones y soporte de negocio.",
+                "¿Qué tipo de rol o equipo podría aprovechar mejor el perfil de Carlos según su trayectoria?",
                 "Quiero contactar con Carlos para hablar de una oportunidad o proyecto.",
             ],
         }
@@ -179,6 +179,89 @@ class ChatMetricsTests(unittest.TestCase):
                 self.assertIn(expected, message["reply_text"])
                 self.assertNotIn(excluded, message["reply_text"])
         self.assertEqual(self.metrics()["total_interactions"], 8)
+
+    def test_procurement_role_and_dashboard(self):
+        for question, lang, goal, expected in (
+            ("¿Cómo gestiona Carlos las incidencias de compras en SAP?", "es", "profile", "prioridad"),
+            ("How does Carlos handle purchasing issues in SAP?", "en", "profile", "IT"),
+            ("¿Qué pasa cuando escala una incidencia a IT?", "es", "profile", "hasta que se resuelve"),
+            ("How does he provide supplier support at Palladium?", "en", "profile", "payment status"),
+            ("¿Cómo se incorpora un proveedor?", "es", "profile", "homologación"),
+            ("How does Carlos follow up on purchase requests?", "en", "profile", "Finance"),
+            ("¿Da formación a usuarios?", "es", "profile", "guías"),
+            ("What does he do with master data?", "en", "profile", "Master Data Advisor"),
+            ("¿Qué aporta como key user de compras?", "es", "role-fit", "Qlik Sense"),
+            ("Is Carlos a good fit for a procurement key user role?", "en", "role-fit", "Palladium"),
+            ("¿Qué mide el panel de incidencias?", "es", "projects", "fuera de SAP Ariba"),
+            ("What does the incident dashboard measure?", "en", "projects", "outside SAP Ariba"),
+        ):
+            with self.subTest(question=question):
+                message = self.submit(question, lang)
+                self.assertIn(expected, message["reply_text"])
+                self.assertEqual(message["language"], lang)
+                self.assertEqual(message["conversation_goal"], goal)
+                self.assertFalse(message["whatsapp_url"])
+        contact = self.submit("¿Cómo puedo contactar con Carlos por SAP Ariba?")
+        self.assertTrue(contact["whatsapp_url"])
+        analytics = self.metrics()
+        self.assertEqual(analytics["section_counts"], {
+            "about": 8, "role_strengths": 2, "view_projects": 2, "contact": 1, "other": 0,
+        })
+        self.assertEqual(analytics["whatsapp_link_sent_count"], 1)
+
+    def test_job_requirements_are_not_credentials(self):
+        for question, lang, expected in (
+            ("Does he use Jira?", "en", "does not confirm"),
+            ("¿Utiliza Jira en Palladium?", "es", "no confirma"),
+            ("What languages does he speak?", "en", "does not specify"),
+            ("¿Habla italiano y portugués?", "es", "No consta"),
+        ):
+            with self.subTest(question=question):
+                message = self.submit(question, "es" if lang == "en" else "en")
+                self.assertEqual(message["language"], lang)
+                self.assertIn(expected, message["reply_text"])
+                self.assertFalse(message["whatsapp_handoff"])
+
+    def test_english_course_is_in_progress_not_a_c1_credential(self):
+        for question, lang, goal in (
+            ("¿Qué nivel de inglés tiene Carlos?", "es", "Su objetivo es alcanzar el C1"),
+            ("Does Carlos have C1 already?", "en", "His goal is to reach C1"),
+            ("¿Qué estudia en Easy Peasy?", "es", "está cursando"),
+            ("What is his educational background?", "en", "currently taking"),
+        ):
+            with self.subTest(question=question):
+                message = self.submit(question, lang)
+                self.assertIn("Easy Peasy", message["reply_text"])
+                self.assertIn("B2", message["reply_text"])
+                self.assertIn(goal, message["reply_text"])
+                self.assertEqual(message["conversation_goal"], "profile")
+                self.assertFalse(message["whatsapp_handoff"])
+
+    def test_switch_from_personal_tool_to_employer(self):
+        project = self.submit("Tell me about Procurement Supplier Support.", "en")
+        history = [{"role": "assistant", "content": project["reply_text"]}]
+        question = "How does he track supplier onboarding at Palladium?"
+        reply = self.submit(question, "en", messages=history)
+        self.assertIn("qualification", reply["reply_text"])
+        self.assertNotIn("/blog/", reply["reply_text"])
+        previous = self.submit("¿Qué hacía con los proveedores en rpc España?")
+        self.assertIn("rpc España", previous["reply_text"])
+        self.assertNotIn("Palladium", previous["reply_text"])
+
+    def test_training_depends_on_conversation_context(self):
+        for question, goal, expected in (
+            ("¿Qué hace Carlos en Palladium?", "profile", "en línea"),
+            ("¿Qué mide el panel de incidencias?", "projects", "siguiente paso"),
+        ):
+            with self.subTest(question=question):
+                first = self.submit(question)
+                history = [{"role": "assistant", "content": first["reply_text"]}]
+                reply = self.submit("¿Y la formación?", messages=history)
+                self.assertEqual(reply["conversation_goal"], goal)
+                self.assertIn(expected, reply["reply_text"])
+        outside = self.submit("¿Qué porcentaje se resuelve fuera de Ariba?")
+        self.assertIn("sin alargar los plazos", outside["reply_text"])
+        self.assertNotRegex(outside["reply_text"], r"\d+\s*%")
 
     def test_supplier_case_history_and_dashboard(self):
         for language, prompts in (

@@ -80,6 +80,7 @@ const educationByLocale: Record<Locale, EducationEntry[]> = {
 export const additionalTraining: Record<Locale, string[]> = {
   en: [
     "Financial Accounting S/4HANA + BW4/HANA · Experis Academy · Jul - Sep 2025",
+    "B2 English in progress · Easy Peasy · Goal: C1",
     "English B2 · Escuela Oficial de Idiomas · Sep 2024 - May 2025",
     "Business Processes in SAP S/4HANA Sourcing and Procurement · Course completion",
     "ExperiencIA: Generative Artificial Intelligence",
@@ -87,6 +88,7 @@ export const additionalTraining: Record<Locale, string[]> = {
   ],
   es: [
     "Contabilidad Financiera S/4HANA + BW4/HANA · Experis Academy · Jul - Sep 2025",
+    "Inglés B2 en curso · Easy Peasy · Objetivo: C1",
     "Inglés B2 · Escuela Oficial de Idiomas · Sep 2024 - May 2025",
     "Business Processes in SAP S/4HANA Sourcing and Procurement · Curso completado",
     "ExperiencIA: Inteligencia artificial generativa",
